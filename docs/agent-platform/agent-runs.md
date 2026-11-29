@@ -1,6 +1,6 @@
 # Durable agent runs
 
-One simulated acknowledgement, stored in a platform ledger. This is not a general human-in-the-loop product, and it does not resume an ADK or LangGraph model turn. Decision: [ADR-015](../../architecture/adr/ADR-015-durable-agent-runs-and-approval.md). Evidence: [phase-6-evidence.md](./phase-6-evidence.md).
+One simulated acknowledgement, stored in a platform ledger. This is not a general human-in-the-loop product, and it does not resume an ADK or LangGraph model turn. Decision: [ADR-015](../../architecture/adr/ADR-015-durable-agent-runs-and-approval.md). Design views: [phase-6-system-design.md](./phase-6-system-design.md). Evidence: [phase-6-evidence.md](./phase-6-evidence.md).
 
 `run_id` is the ledger id. `request_id` is one HTTP request. `session_id` is an optional client correlation field. It is not a LangGraph thread and not an ADK session.
 
@@ -14,6 +14,8 @@ Default `AGENT_RUNS_BACKEND=memory`, so current tests and demo startup do not ne
 stateDiagram-v2
   [*] --> queued
   queued --> running: workerClaim
+  queued --> cancelled: cancel
+  queued --> failed: deadlineOrRetries
   running --> waiting_approval: proposalCommitted
   running --> failed: retriesExhausted
   running --> cancelled: cancelBeforeEffect

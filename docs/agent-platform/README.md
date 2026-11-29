@@ -17,6 +17,7 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [agents.md](agents.md) | Declarative manifests + `/v1/agents` how-to |
 | [adk-runtime.md](adk-runtime.md) | Read-only Google ADK engineering-policy reviewer |
 | [agent-runs.md](agent-runs.md) | Simulated acknowledgement ledger, approval, and recovery |
+| [phase-6-system-design.md](phase-6-system-design.md) | Phase 6 container, sequence, state, redelivery, ERD, and Compose views |
 | [phase-4-evidence.md](phase-4-evidence.md) | Phase 4 unit, eval, and Compose smoke record |
 | [phase-6-evidence.md](phase-6-evidence.md) | Phase 6 ledger tests and the 2026-11-29 Docker run |
 | [genai-gateway.md](genai-gateway.md) | LiteLLM gateway profiles and request path |

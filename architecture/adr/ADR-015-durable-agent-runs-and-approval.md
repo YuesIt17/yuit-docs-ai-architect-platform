@@ -54,6 +54,8 @@ Audit rows for this flow are stored in the ledger. Chat audit remains in-memory.
 
 Cancellation moves a non-terminal run to `cancelled` when the compare-and-swap succeeds, which prevents a later side effect. It does not cancel an in-flight LangGraph or ADK model call, because this slice does not start one.
 
+Design views that match this decision, and are not themselves runtime evidence, are in [phase-6-system-design.md](../../docs/agent-platform/phase-6-system-design.md). The platform C4 model under `architecture/diagrams/` is unchanged. This slice does not edit `kp/agent/graph.py` or the Helm chart.
+
 ## Consequences
 
 - (+) A restarted worker can see the run, the event history, and whether the demo insert already committed.

@@ -137,7 +137,7 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 - Recheck authorization, kill-switch and tool policy **before each sensitive action and on resume**. Enforce tool execution deadlines and explicit network permissions; manifests alone are not sandboxes.
 - Add an SLO draft and a small failure drill (stuck run, gateway outage or denied approval).
 
-**Exit evidence:** one simulated acknowledgement can be queued, paused for a different compliance officer, and committed once. Memory tests and PostgreSQL integration on 2026-11-29 cover crash redelivery, lease fencing, and a unique side-effect row. See [agent-runs.md](./agent-runs.md) and [phase-6-evidence.md](./phase-6-evidence.md). The Compose restart drill in that run did not finish. This is not a general human-in-the-loop product, and it is not exactly-once for effects outside the ledger. Live model tool-calling was not run.
+**Exit evidence:** one simulated acknowledgement can be queued, paused for a different compliance officer, and committed once. Memory tests and PostgreSQL integration on 2026-11-29 cover crash redelivery, lease fencing, and a unique side-effect row. See [agent-runs.md](./agent-runs.md), [phase-6-system-design.md](./phase-6-system-design.md), and [phase-6-evidence.md](./phase-6-evidence.md). The Compose restart drill in that run did not finish. This is not a general human-in-the-loop product, and it is not exactly-once for effects outside the ledger. Live model tool-calling was not run.
 
 ### Phase 7 — Evaluation feedback loop and operational visibility (P1)
 

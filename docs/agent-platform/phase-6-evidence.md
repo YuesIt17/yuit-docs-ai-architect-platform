@@ -2,7 +2,7 @@
 
 Branch `feat/phase6-durable-agent-runs`. Windows, Docker Desktop 4.98.0, engine 29.9.2, Compose v5.6.1. Backend tests used `app/backend/.venv`. No cloud API key was used. Ollama, vLLM, and model-weight downloads were not started.
 
-The ledger is schema `agent_platform`. The worker is `python -m kp.runs.worker`. Celery `kp.ingest_documents` was not changed. Redis is not required for a Postgres run.
+The ledger is schema `agent_platform`. The worker is `python -m kp.runs.worker`. Celery `kp.ingest_documents` was not changed. Redis is not required for a Postgres run. Drawings of this topology are in [phase-6-system-design.md](./phase-6-system-design.md). Those drawings were not rendered with Mermaid CLI and are not test results.
 
 ## Matrix
 
