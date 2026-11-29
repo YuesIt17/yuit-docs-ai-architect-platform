@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from kp.agents.manifest import AgentManifest, ResolvedAgent
 from kp.agents.registry import (
-    APPROVED_LANGGRAPH_ENTRYPOINT,
+    APPROVED_ENTRYPOINTS,
     AgentConflictError,
     AgentDisabledError,
     AgentKillSwitchError,
@@ -86,7 +86,7 @@ async def register_agent(
     """Register an agent at runtime (in-memory; not persisted across restarts)."""
     if principal.role not in LLM_ADMIN_ROLES:
         raise HTTPException(status_code=403, detail="Only compliance_officer may register agents")
-    if body.spec.entrypoint != APPROVED_LANGGRAPH_ENTRYPOINT:
+    if body.spec.entrypoint not in APPROVED_ENTRYPOINTS:
         raise http_from_registry(
             AgentManifestInvalidError(
                 "entrypoint is not approved; arbitrary imports are not accepted"
@@ -106,7 +106,7 @@ async def invoke_agent(
     c: AppContainer = Depends(container_dep),
     settings: Settings = Depends(get_settings),
 ):
-    """Invoke a registered agent. LangGraph chat agents share the ChatService path."""
+    """Invoke a registered agent through ChatService. The path selects the agent."""
     # Force the resolved agent id (body.agent_id is ignored for path-based invoke).
     payload = body.model_copy(update={"agent_id": agent_id, "stream": False})
     try:

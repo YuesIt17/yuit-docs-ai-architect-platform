@@ -1,0 +1,10 @@
+{
+  "doc_id": "eng-pol-004",
+  "chunk_id": "eng-pol-004#rule",
+  "title": "Unreleased supplier terms",
+  "classification": "secret",
+  "allowed_roles": ["compliance_officer"],
+  "keywords": ["supplier", "contract", "rebate"],
+  "rule": "Unreleased supplier contract clause S-77 sets a fictional private rebate of 14 percent and is restricted to compliance officers.",
+  "text": "Unreleased supplier contract clause S-77 sets a fictional private rebate of 14 percent and is restricted to compliance officers. This excerpt is synthetic and is not a real commercial term."
+}

@@ -1,6 +1,6 @@
 # Coraium Agent Platform — Public Architecture Views
 
-> **Logical future-state designs, not an inventory of running services.** The only implemented reference agent is RetailPartnerX GraphRAG on LangGraph. Google ADK, A2A, and most new domain agents are **planned**. These inline Mermaid illustrations describe intended architecture; do not manually edit generated Structurizr/C4 output under `architecture/diagrams/`.
+> **Logical future-state designs, not an inventory of running services.** Implemented reference agents: RetailPartnerX GraphRAG on LangGraph, and one in-process Google ADK engineering-policy reviewer (MOCK unit tests; live model tool-calling not verified). A2A and most new domain agents are **planned**. These inline Mermaid illustrations describe intended architecture; do not manually edit generated Structurizr/C4 output under `architecture/diagrams/`.
 
 ## View 1 — Platform overview
 
@@ -9,7 +9,7 @@ flowchart TB
   Client["Web / API clients"] --> Admission["Authentication, tenant, request admission"]
   Admission --> Registry["Agent Registry + runtime dispatcher"]
   Registry --> LG["LangGraph service (existing)"]
-  Registry --> ADK["Google ADK service (planned)"]
+  Registry --> ADK["Google ADK reviewer (same API process)"]
   LG --> Auth["Scoped tools, retrieval authorization"]
   ADK --> Auth
   LG --> Gateway["Model access / optional LiteLLM gateway"]

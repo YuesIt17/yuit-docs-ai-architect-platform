@@ -1,7 +1,7 @@
 # Coraium Agent Platform — Multi-Domain Architecture: Domain Intelligence + Engineering & Governance
 
 > **Status: proposed architecture / roadmap, not a claim of deployed capabilities.**
-> Current working reference: RetailPartnerX GraphRAG on LangGraph. Google ADK, cross-runtime A2A, healthcare-specific modules, and most cross-domain workflows are **planned**. The platform brand is **Coraium Agent Platform**; keep **RetailPartnerX** as the existing working retail reference and do not rename internal APIs or data models without a separate migration decision.
+> Current working references: RetailPartnerX GraphRAG on LangGraph, and one in-process Google ADK read-only reviewer. Cross-runtime A2A, healthcare-specific modules, and most cross-domain workflows are **planned**. The platform brand is **Coraium Agent Platform**; keep **RetailPartnerX** as the existing working retail reference and do not rename internal APIs or data models without a separate migration decision.
 
 ## Product direction and boundaries
 
@@ -16,7 +16,7 @@ Two possible product surfaces may reuse the same core:
 | Track | Preferred initial runtime | Example agents / capabilities | Current state |
 | --- | --- | --- | --- |
 | **Domain Intelligence** | **LangGraph** | Retail GraphRAG; Health Evidence Workflows; Nutrition Assistant; Fitness Planner | Only Retail GraphRAG exists. Others planned |
-| **Engineering & Governance** | **Google ADK** | DevSecOps Reviewer; Compliance Pipelines; Approval Workflows; Policy Research Agent | Planned; ADK is not shipped |
+| **Engineering & Governance** | **Google ADK** | DevSecOps Reviewer; Compliance Pipelines; Approval Workflows; Policy Research Agent | One read-only reviewer is unit-tested. Other agents and live model tool-calling are not verified |
 | **Cross-track interoperability** | **A2A** between independently deployed agents | Approved task delegation, discovery, status/artifacts and structured evidence | Planned; A2A is not currently implemented |
 
 These are **organizational defaults** based on the first useful reference use cases, not intrinsic capabilities or benchmarks of either framework. Both LangGraph and Google ADK support tools, workflow control and agent coordination. Choose a runtime **per registered agent** based on tested requirements, state model, recovery, team ownership and operational constraints. Do not imply ADK is always faster or LangGraph always more secure.
@@ -105,7 +105,7 @@ Test contract compatibility (manifest/API, A2A task/result), timeouts, transient
 ## Incremental delivery / priority
 
 1. **P0 — preserve and harden foundation:** current GraphRAG, security, LiteLLM/Flagd live smoke and engineering evidence (Roadmap Phase 4).
-2. **P1 — real second runtime:** minimal local Google ADK **read-only Policy/DevSecOps Reviewer** with platform registry, gateway and OTel contracts; establish two independent deployed systems (Phase 5).
+2. **P1 — real second runtime:** one local Google ADK **read-only Policy reviewer** is registered in the API process and unit-tested on MOCK. A separately deployed ADK service and live model tool-calling are not verified (Phase 5).
 3. **P1/P2 — A2A vertical slice:** bridge ADK reviewer to LangGraph Retail GraphRAG for one authorized supplier-policy lookup; measure success, failure and latency (Phase 8). A2A need not wait for unrelated UI interoperability features.
 4. **P2 — domain expansion:** synthetic-data Nutrition and Fitness workflows on LangGraph, plus optional Health Evidence; add one Food/Nutrition/Fitness end-to-end evaluation. Keep user journeys narrow.
 5. **Later / separate gate:** health-data interoperability, patient consent workflows and regulated clinical use only after explicit product scope, privacy/legal assessment, and security/safety validation.

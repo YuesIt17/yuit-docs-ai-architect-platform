@@ -1,0 +1,59 @@
+# Read-only engineering policy reviewer on Google ADK.
+# Synthetic corpus only. This is not the retail GraphRAG workflow.
+apiVersion: kp.retailpartnerx/v1
+kind: Agent
+metadata:
+  id: engineering-policy-reviewer
+  version: "1.0.0"
+  display_name: Engineering Policy Reviewer
+  description: >
+    Reviews a specification against fictional Coraium engineering policy.
+    One allowlisted read-only lookup. Google ADK session state stays in this
+    process and is not a LangGraph checkpoint.
+  labels:
+    tier: reference
+    domain: engineering-policy
+spec:
+  runtime: adk
+  entrypoint: kp.agents.adk.reviewer:EngineeringPolicyReviewer
+  enabled: true
+  skills:
+    - id: specification-review
+      description: Compare a proposed specification with local engineering policy
+  tools:
+    - id: lookup_engineering_policy
+      kind: builtin
+      description: Read fictional engineering-policy excerpts allowed for the caller
+  memory:
+    kind: none
+    backend: memory
+  model:
+    provider_ref: settings
+    alias: chat-default
+    prompt_version_ref: settings
+  guardrails:
+    input: true
+    output: true
+    acl: role_based
+  sandbox:
+    network: deny_egress_except_llm_store
+    tool_allowlist:
+      - lookup_engineering_policy
+    timeout_seconds: 60
+  security:
+    required_roles:
+      - category_manager
+      - compliance_officer
+    classifications:
+      - public
+      - internal
+      - secret
+  triggers:
+    - type: api
+      enabled: true
+      path: /v1/agents/engineering-policy-reviewer/invoke
+    - type: a2a
+      enabled: false
+      note: Not part of this runtime. A2A is a later phase.
+    - type: schedule
+      enabled: false

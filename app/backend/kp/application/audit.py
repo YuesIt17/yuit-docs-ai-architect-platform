@@ -65,6 +65,7 @@ def record_request_audit(
             "flag_variant": state.get("flag_variant"),
             "flag_provider": state.get("flag_provider"),
             "agent_version": state.get("agent_version"),
+            "runtime": state.get("runtime"),
             "policy_reason": state.get("policy_reason"),
             "model_uri": state.get("model_uri"),
             "index_version": settings.index_version,

@@ -9,8 +9,8 @@ This is the **capability inventory** for Coraium Agent Platform. RetailPartnerX 
 | Capability | Existing foundation | Required outcome / gap | Priority |
 | --- | --- | --- | --- |
 | Registry and admission | AgentManifest, in-process registry, API, role checks. GraphRAG invoke admits only `kp.agent.graph:KnowledgeAgent` and builtin `graph_retrieve` / `vector_retrieve` (unit-tested) | Sandbox network and process isolation remain declarative. Durable/replicated registry only if needed | P0 |
-| Orchestrator choice | Existing LangGraph GraphRAG; manifest has `runtime` | Optional local Google ADK reference agent behind same external API; no checkpoint portability claim | P1 |
-| Agent tools and interoperability | Retrieval nodes, declarative tool schema, SSE | Enforced tool allowlist and scoped identity first; MCP for one read-only tool; A2A/AG-UI when justified | P0/P2 |
+| Orchestrator choice | LangGraph GraphRAG plus one in-process Google ADK reviewer (`engineering-policy-reviewer`), unit-tested on MOCK. Live model tool-calling is not verified | No checkpoint portability. ADK streaming, cancel, and resume are not implemented | P1 |
+| Agent tools and interoperability | Retrieval nodes, declarative tool schema, SSE. ADK reviewer executes only `lookup_engineering_policy` | MCP for one read-only tool; A2A/AG-UI when justified | P0/P2 |
 | Model gateway | Direct client and LiteLLM profiles, aliases, attribution. Desktop proxy + mock aliases verified. Request-scoped alias and ungrounded outage/mock answers are unit-tested | Live Ollama-primary smoke, measured usage/budget, and a recorded egress check | P0 |
 | Progressive rollout | Flagd/in-memory evaluator, kill-switch at admission. OFREP timeout or error fails closed for new runs (unit-tested) | Live Flagd smoke, safe mid-run cancellation, verified rollout and rollback | P0 |
 | Durable execution | LangGraph checkpoints, PostgreSQL and Celery ingestion | Agent run ledger, retries, approval, recovery, idempotent side effects; Temporal optional | P1 |
@@ -28,7 +28,7 @@ Source of truth for the intended split and sequence: [multi-domain architecture]
 | Capability / domain | Existing foundation | Next evidence / safeguard | Priority |
 | --- | --- | --- | --- |
 | Retail GraphRAG (LangGraph) | Existing retail knowledge workflow, ACL-aware retrieval | Preserve behavior; expose a scoped A2A evidence-lookup endpoint only when the cross-system use case is ready | P0/P2 |
-| Google ADK Policy/DevSecOps track | Optional ADK runtime in roadmap; not implemented | Self-hosted independent read-only reviewer, approved tools, policy enforcement, shared gateway/OTel | P1 |
+| Google ADK Policy/DevSecOps track | One read-only reviewer, synthetic policy fixtures, server-side tool denial. Unit-tested on MOCK. Live model tool-calling not verified | Separate service, live LiteLLM tool-calling, and any write or approval action | P1 |
 | LangGraph ↔ ADK over A2A | No verified A2A endpoint or protocol exchange | Agent Cards, identity-scoped task delegation, status/results/artifacts, timeouts, denial and trace tests | P2 |
 | LangGraph Nutrition and Fitness | General retrieval/agent foundations | Synthetic-data end-to-end Food → Nutrition → Fitness with grounded ingredient evidence and safe uncertainty | P2 |
 | LangGraph Health Evidence | General GraphRAG/security foundations only | Educational evidence lookup, citations, safety evals, no diagnosis/treatment | P2 |
@@ -69,7 +69,7 @@ Prefer **one** additional parser when measurements justify it; no default cloud 
 
 | Need | Existing choice | Do not add until needed |
 | --- | --- | --- |
-| Runtime | LangGraph, optional Google ADK | Other agent frameworks |
+| Runtime | LangGraph GraphRAG and one in-process Google ADK reviewer | Other agent frameworks, or a second ADK agent without a new use case |
 | Serving | Ollama local; optional self-hosted vLLM + LiteLLM | Three managed clouds, KV-aware routing without GPU evidence |
 | Orchestration | LangGraph checkpoints, PostgreSQL, existing Celery for ingestion | Temporal, CRD/operator unless run lifecycle needs them |
 | Observability | OpenTelemetry, Prometheus, Grafana, Loki, Tempo | Datadog/Braintrust solely for brand matching |

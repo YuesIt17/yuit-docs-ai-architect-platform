@@ -6,7 +6,7 @@
 
 **Name:** Coraium Agent Platform  
 **One-liner:** Secure, self-hosted infrastructure for domain-aware AI agents.  
-**Extended positioning:** An evidence-first agent platform focused on access-controlled knowledge retrieval, runtime independence, traceability, reliable execution and interoperable agent systems. Current code uses LangGraph; Google ADK and cross-runtime A2A are roadmap items.
+**Extended positioning:** An evidence-first agent platform focused on access-controlled knowledge retrieval, runtime independence, traceability, reliable execution and interoperable agent systems. Current code uses LangGraph and one local read-only Google ADK reviewer (unit-tested on MOCK; live model tool-calling not verified). Cross-runtime A2A is still a roadmap item.
 
 **Brand architecture:** Coraium = overarching brand; Coraium Agent Platform = infrastructure; RetailPartnerX = first working retail reference application; Food/Nutrition/Fitness, Health Evidence and DevSecOps = proposed domain reference applications. Avoid presenting all domains as current products.
 
@@ -19,7 +19,7 @@
 | Milestone | Candidate scope | Readiness condition |
 | --- | --- | --- |
 | **v0.1 — Foundation** | Existing LangGraph Retail GraphRAG, ACL-aware retrieval, registry, local model/gateway options, security baseline and observability | Public README, permissive-data audit, dependency/license review, reproducible local quickstart, tests and recorded limitations. Version tag only after verification |
-| **v0.2 — Independent runtimes** | Local Google ADK read-only Policy/DevSecOps reference agent and real LangGraph ↔ ADK A2A example | Separate runnable services, scoped Agent Cards/tasks, failure/permission tests and traces |
+| **v0.2 — Independent runtimes** | In-process Google ADK read-only reviewer is unit-tested. The remaining milestone is a separate ADK service and a real LangGraph ↔ ADK A2A example | Separate runnable services, scoped Agent Cards/tasks, failure/permission tests and traces. Live model tool-calling is not verified |
 | **v0.3 — Domain examples** | Synthetic Food/Nutrition/Fitness workflows, source-grounded Health Evidence examples and governance use cases | Documented non-clinical scope, isolation and evaluation evidence; no patient-data claims |
 
 These are **planning labels, not released versions**. Prefer shipping a small trustworthy release to indefinitely delaying for optional domain features.

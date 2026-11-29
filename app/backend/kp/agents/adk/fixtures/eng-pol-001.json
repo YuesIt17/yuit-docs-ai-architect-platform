@@ -1,0 +1,10 @@
+{
+  "doc_id": "eng-pol-001",
+  "chunk_id": "eng-pol-001#rule",
+  "title": "Local model gateway",
+  "classification": "public",
+  "allowed_roles": ["guest", "store_associate", "category_manager", "compliance_officer"],
+  "keywords": ["gemini", "vertex", "gateway", "external model"],
+  "rule": "Platform services must call models only through the approved local gateway. A specification that adds a direct client for an external model API, including Gemini or Vertex, does not comply.",
+  "text": "Platform services must call models only through the approved local gateway. A specification that adds a direct client for an external model API, including Gemini or Vertex, does not comply. This excerpt is fictional Coraium engineering policy."
+}

@@ -2,13 +2,14 @@
 
 Phase 1 control plane: a **declarative Agent YAML** plus an in-process registry that product surfaces, `/v1/chat`, and (later) A2A can discover.
 
-ADR: [ADR-011](../../architecture/adr/ADR-011-agent-manifest-registry.md).
+ADR: [ADR-011](../../architecture/adr/ADR-011-agent-manifest-registry.md) · [ADR-014](../../architecture/adr/ADR-014-adk-runtime.md).
 
 ## What ships today
 
 | Agent id | Runtime | How to use |
 | -------- | ------- | ---------- |
 | `graphrag-chat` | LangGraph | `POST /v1/chat` or `POST /v1/agents/graphrag-chat/invoke` |
+| `engineering-policy-reviewer` | Google ADK | `POST /v1/agents/engineering-policy-reviewer/invoke`. Read-only. See [adk-runtime.md](./adk-runtime.md) |
 | `label-assistant` | stub | Discover via registry; call `POST /v1/vision/label` (invoke endpoint returns 501) |
 
 Manifests live in [`app/backend/agents/`](../../app/backend/agents/).
@@ -52,7 +53,7 @@ curl -s -H "Authorization: Bearer compliance" \
 2. Change `metadata.id`, `display_name`, skills/tools/triggers. Keep `apiVersion` / `kind`.
 3. Restart the API (disk load happens at process start).
 4. Confirm: `GET /v1/agents` includes your id.
-5. If `runtime: langgraph` and the entrypoint is already wired like GraphRAG, use `POST /v1/agents/<id>/invoke`. Otherwise leave invoke for a later phase and document the real API path under `triggers`.
+5. Invoke only an approved entrypoint: `kp.agent.graph:KnowledgeAgent` or `kp.agents.adk.reviewer:EngineeringPolicyReviewer`. Any other import string is rejected. A stub runtime stays discoverable and returns 501 from the invoke API.
 
 ### Runtime registration (demo only)
 
