@@ -52,6 +52,11 @@ def create_app() -> FastAPI:
     async def _startup() -> None:
         c = get_container()
         seed_store(c.store)
+        if settings.agent_runs_backend == "postgres":
+            try:
+                c.run_service.store.ensure()
+            except Exception:
+                logger.warning("agent run store unavailable at startup")
         if uses_postgres(settings):
             saver, app.state.session_pool = await open_postgres_checkpointer(settings)
             c.agent.attach_checkpointer(saver)
@@ -65,6 +70,7 @@ def create_app() -> FastAPI:
             settings.otel_exporter_otlp_endpoint,
             c.store.graph_stats(),
         )
+        logger.info("agent runs backend=%s", settings.agent_runs_backend)
 
     @app.on_event("shutdown")
     async def _shutdown() -> None:
@@ -74,6 +80,10 @@ def create_app() -> FastAPI:
         pool = getattr(app.state, "session_pool", None)
         if pool is not None:
             await pool.close()
+        try:
+            get_container().run_service.store.close()
+        except Exception:
+            logger.warning("agent run store close failed")
 
     if settings.prometheus_enabled:
 

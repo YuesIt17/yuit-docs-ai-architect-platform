@@ -45,9 +45,9 @@ The project-wide capability map uses **`planned`, `implemented`, `verified`, and
 | Read-only request intake and context | Authenticated request, scoped retrieval, cited revision | Unauthorized document and injected instructions cannot acquire tools | Phase 4 policy + fixture |
 | Structured specification | Schema-valid spec with testable criteria and provenance | Missing evidence yields uncertainty, not invented requirements | Phase 5 optional ADK |
 | Deterministic AutoReview | Stable rule violations with file/line/artifact references | No silent override of rule failure by LLM | Phase 7 eval gate |
-| Human review | Approved actor sees exact candidate and digest | Expired/changed/replayed approval rejected | Phase 6 run/approval |
-| Isolated patch proposal | Bounded patch against synthetic fixture; separate artifact | Path traversal, unauthorized network/write and unsafe commands denied | Phase 6 plus separately verified isolation |
-| Worker recovery | Resume after simulated worker crash with intact audit | Duplicate side effect blocked by idempotency key | Phase 6 durable jobs |
+| Human review | Compliance officer approves a simulated acknowledgement bound to digest and version. Self-approval and stale digest are denied in memory tests | Expired, changed, and replayed approvals do not insert a side effect | Phase 6 ledger. Isolated patch review is still planned |
+| Isolated patch proposal | Not implemented | Path traversal and workspace isolation are not tested | Still planned. The acknowledgement ledger is not a patch workspace |
+| Worker recovery | Postgres integration redelivered a crashed attempt and kept one side-effect row | A second worker lost the lease fence and did not insert twice | Phase 6. The 2026-11-29 Compose restart drill did not finish |
 | Tool interoperability | One authorized read-only MCP source | Scope denial, timeout, malformed content, injected tool response | Phase 8 |
 | Cross-system agent call | Actual separate runtime and A2A task/Agent Card | Cross-tenant access denial and failed task propagation | Phases 5 and 8 |
 | Review feedback loop | Redacted trace becomes regression case | Secret/PII never exported to public fixtures | Phase 7 |

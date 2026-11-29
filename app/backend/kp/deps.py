@@ -18,6 +18,7 @@ from kp.infrastructure.qdrant_vectors import QdrantVectorRepository
 from kp.infrastructure.vision import VisionService
 from kp.repositories.hybrid_store import HybridKnowledgeStore
 from kp.repositories.memory_store import MemoryKnowledgeStore
+from kp.runs.factory import build_run_service
 
 
 class AppContainer:
@@ -48,6 +49,7 @@ class AppContainer:
         self.agent = KnowledgeAgent(self.store, self.llm)
         self.registry = AgentRegistry.from_settings(settings)
         self.flags = FeatureFlagService(settings)
+        self.run_service = build_run_service(settings, self.registry, self.flags)
         self.jobs = self._build_job_queue(settings)
         self._seeded = False
 

@@ -176,6 +176,48 @@ def test_flagd_http_error_fails_closed(seeded, monkeypatch):
     assert flags.provider_status == "flagd_unavailable"
 
 
+def test_flagd_bulk_ofrep_reads_values(seeded, monkeypatch):
+    """flagd v0.11.1 answers the bulk route. The single-flag route did not."""
+
+    class _Bulk:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def post(self, url, json=None):
+            assert url == "http://127.0.0.1:18016/ofrep/v1/evaluate/flags"
+            assert json["context"]["targetingKey"] == "u-mgr"
+
+            class _Resp:
+                status_code = 200
+
+                def json(self):
+                    return {
+                        "flags": [
+                            {"key": "kill_switch_agents", "value": False},
+                            {"key": "agent_enabled", "value": True},
+                            {"key": "prompt_version", "value": "v1"},
+                            {"key": "model_route", "value": "chat-mock"},
+                        ]
+                    }
+
+            return _Resp()
+
+    seeded.settings.flagd_url = "http://127.0.0.1:18016"
+    monkeypatch.setattr("kp.infrastructure.feature_flags.httpx.Client", lambda *a, **k: _Bulk())
+    flags = seeded.flags.evaluate(
+        agent_id="engineering-policy-reviewer",
+        role="category_manager",
+        user_id="u-mgr",
+    )
+    assert flags.provider_status == "flagd"
+    assert flags.kill_switch is False
+    assert flags.agent_enabled is True
+    assert flags.model_route == "chat-mock"
+
+
 def test_in_memory_defaults_stay_open_without_flagd(seeded):
     assert seeded.settings.flagd_url == ""
     flags = seeded.flags.evaluate(agent_id="graphrag-chat", role="compliance_officer")

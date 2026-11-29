@@ -26,7 +26,7 @@ The steps are a **target workflow**. Introduce them in small increments, not as 
 | --- | --- | --- |
 | **4 / P0** | Versioned read-only tool/skill metadata, manifest-enforced tool allowlists, synthetic context fixture, policy-admission negative tests | No execution sandbox or code-writing agent claim. Live gateway/Flagd tests remain the priority |
 | **5 / P1** | Independent read-only specification or engineering policy review agent using ADK when the adapter is ready | Two real runtimes, common API/trace/auth; schema-valid outputs, timeout and denied tool tests |
-| **6 / P1** | Human-bound approval for proposed changes; durable lifecycle, idempotency and isolated patch artifacts | Workspace boundary, digest-bound authorization, resume and crash tests; zero automatic production deployment |
+| **6 / P1** | Simulated acknowledgement on the run ledger; crash redelivery and one side-effect row covered by Postgres tests | Isolated patch generation, workspace boundary, and Compose process-restart drill remain open. No automatic deployment |
 | **7 / P1** | AutoReview-style deterministic rules, synthetic golden set, sanitized trace-to-eval regression cases | Record errors, false positives, model/tool calls, p50/p95 where measured, and negative security cases |
 | **8 / P2** | One least-privilege read-only MCP integration for synthetic issue/wiki/repository context; optionally A2A cross-system evidence retrieval | Do not claim protocol support without protocol tests; AG-UI only if required by the UI |
 | **Later** | Strict execution sandbox, quotas, network isolation, staged rollout, multi-user concurrency and capacity characterization | Independent verification before enabling untrusted code execution or external writes |

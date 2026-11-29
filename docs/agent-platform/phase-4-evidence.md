@@ -15,3 +15,16 @@ Environment: Windows, Python 3.14.6 (`app/backend/.venv`), `OTEL_SDK_DISABLED=tr
 | Admission defects | None found | Unauthorized tool, model, runtime, and role paths already return explicit errors in the unit tests above. Flagd timeout fails closed in `tests/test_feature_flags.py`. Marked gateway mocks are not returned as cited answers in that file. |
 
 No blocking authorization, gateway, or runtime-isolation defect was found in the mock suite. Live Compose remains not verified. Phase 5 proceeded on that basis.
+
+## Later Compose check — 2026-11-29 evening
+
+Docker Desktop 4.98.0 (engine 29.9.2) was running. This section does not replace the BLOCKED record above. Profiles `llm` and `vllm` were not selected. `docker compose config --services` for the mock overlay and for `docker-compose.phase6.yml` listed neither `ollama` nor `vllm`. No model image was pulled for this check.
+
+| Check | Result | What happened |
+| --- | --- | --- |
+| Mock overlay `docker compose -f docker-compose.yml -f docker-compose.phase6-mock.yml --profile gateway --profile flags up -d litellm-db litellm flagd` | FAIL | `retailpartnerx-kp-litellm-db-1` stayed unhealthy: healthcheck timed out on `/var/run/postgresql:5432`. A later `up --wait` did not return within about three minutes. The existing project volume was not deleted. |
+| Flagd `ghcr.io/open-feature/flagd:v0.11.1` on host port 18016 | PASS for bulk OFREP only | `POST /ofrep/v1/evaluate/flags` returned `kill_switch_agents=false`. `POST /ofrep/v1/evaluate/kill_switch_agents` returned 404. The single-flag path did not return a value. |
+| LiteLLM `ghcr.io/berriai/litellm:main-latest` on host port 14000 | FAIL | The process was running and was not listening on port 4000. Host requests were reset. This is not inference and not an egress proof. |
+| Phase 6 API image | Built | `coraium-phase6-api:local` `sha256:51bc4f46a3b5b11041764e0a618eb232e0812cd823ab043e336eafa833b044d5`, from `app/backend/Dockerfile`. Recreating the API container did not finish: Docker could not stop the LiteLLM container (`tried to kill container, but did not receive an exit event`). |
+
+Live Ollama, vLLM, and model-driven tool calling were not started. They stay **NOT RUN / BLOCKED BY USER RESOURCE CONSTRAINT**.

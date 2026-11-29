@@ -6,7 +6,7 @@
 
 Coraium Agent Platform is an evolving open-source-oriented engineering project that explores how to make AI agents secure, observable, testable and reusable across application domains. It originated as the **RetailPartnerX Knowledge Platform** AI Architect course project; **RetailPartnerX remains the first working LangGraph/GraphRAG retail reference application**, not the name of the shared platform.
 
-**What exists today:** LangGraph Retail GraphRAG, role-scoped retrieval, agent manifest/registry, one in-process Google ADK read-only engineering-policy reviewer (unit-tested on MOCK; live model tool-calling not verified), local models and optional LiteLLM gateway configuration, feature-flag controls, observability and CI evaluations. **Not yet shipped:** A2A agent interoperability, Health/Nutrition/Fitness agents, approval workflows, and regulated healthcare applications. Configuration is not the same as live integration verification.
+**What exists today:** LangGraph Retail GraphRAG, role-scoped retrieval, agent manifest/registry, one in-process Google ADK read-only engineering-policy reviewer (unit-tested on MOCK; live model tool-calling not verified), a PostgreSQL ledger for one simulated policy acknowledgement (memory and Postgres tests; not a general approval product), local models and optional LiteLLM gateway configuration, feature-flag controls, observability and CI evaluations. **Not yet shipped:** A2A agent interoperability, Health/Nutrition/Fitness agents, general human-in-the-loop workflows, and regulated healthcare applications. Configuration is not the same as live integration verification.
 
 **Architecture direction:** [Domain Intelligence (LangGraph) + Engineering & Governance (one local ADK reviewer; further agents planned) + A2A interoperability (planned)](docs/agent-platform/multi-domain-architecture.md). Both frameworks remain choices *per agent* rather than hard domain locks.
 
@@ -105,7 +105,7 @@ Agent-platform evolution (manifest/registry, LiteLLM gateway, Flagd, MCP/A2A/AG-
 | Embeddings | MOCK (CI) / LOCAL e5-small | Offline weights path |
 | OCR | RapidOCR on CPU; MOCK by default | Accuracy measured on real label photos |
 | Secrets | Chart values by default; Vault + ESO optional | Verify rotation on a live cluster |
-| Session memory | LangGraph checkpoints in PostgreSQL ([ADR-004](architecture/adr/ADR-004-orchestration.md)). ADK sessions are in-process and are not those checkpoints | Retention policy; HITL snapshot/resume (roadmap Phase 6) |
+| Session memory | LangGraph checkpoints in PostgreSQL ([ADR-004](architecture/adr/ADR-004-orchestration.md)). ADK sessions are in-process and are not those checkpoints. Agent-run resume is a new worker attempt at the approval boundary ([ADR-015](architecture/adr/ADR-015-durable-agent-runs-and-approval.md)) | Retention policy; ADK cannot resume a model turn |
 
 ---
 

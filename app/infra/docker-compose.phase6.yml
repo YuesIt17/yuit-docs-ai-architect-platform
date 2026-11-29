@@ -1,0 +1,110 @@
+# Phase 6 disposable stack. Project name coraium-phase6.
+# Postgres, Redis, Flagd, mock LiteLLM, API, and the run worker.
+# Do not add an ollama or vllm service here. Do not use --profile llm or --profile vllm.
+name: coraium-phase6
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kp
+      POSTGRES_PASSWORD: kp
+      POSTGRES_DB: knowledge
+    ports:
+      - "54329:5432"
+    volumes:
+      - coraium_phase6_pg:/var/lib/postgresql/data
+      - ./phase6/init-litellm-db.sql:/docker-entrypoint-initdb.d/02-litellm.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kp -d knowledge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "63799:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  flagd:
+    image: ghcr.io/open-feature/flagd:v0.11.1
+    ports:
+      - "18016:8016"
+    volumes:
+      - ./flagd/flags.json:/etc/flagd/flags.json:ro
+    command: ["start", "--uri", "file:/etc/flagd/flags.json"]
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    ports:
+      - "14000:4000"
+    volumes:
+      - ./litellm/config.gateway-mock-only.yaml:/app/config.yaml:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000", "--host", "0.0.0.0"]
+    environment:
+      LITELLM_MASTER_KEY: sk-kp-local-gateway
+      LITELLM_SALT_KEY: sk-kp-local-salt
+      # No DATABASE_URL. A mock route does not need Prisma, and the proxy was not listening
+      # while a database URL was set.
+
+  api:
+    image: coraium-phase6-api:local
+    build:
+      context: ../..
+      dockerfile: app/backend/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      flagd:
+        condition: service_started
+    ports:
+      # 8088 is often taken by a local kind control plane. 18088 stays off that port.
+      - "18088:8080"
+    # The image runs as uid 10001 and the local object-store root is /app/data.
+    tmpfs:
+      - /app/data:uid=10001,gid=10001,mode=755
+    environment:
+      DEMO_AUTH_ENABLED: "true"
+      AGENT_RUNS_BACKEND: postgres
+      POSTGRES_DSN: postgresql://kp:kp@postgres:5432/knowledge
+      FLAGD_URL: http://flagd:8016
+      LLM_PROVIDER: MOCK
+      LLM_GATEWAY: direct
+      JOB_BACKEND: inline
+      STORE_BACKEND: memory
+      REDIS_URL: redis://redis:6379/0
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""
+      OTEL_SDK_DISABLED: "true"
+
+  worker:
+    image: coraium-phase6-api:local
+    command: ["python", "-m", "kp.runs.worker"]
+    tmpfs:
+      - /app/data:uid=10001,gid=10001,mode=755
+    depends_on:
+      postgres:
+        condition: service_healthy
+      flagd:
+        condition: service_started
+    environment:
+      DEMO_AUTH_ENABLED: "true"
+      AGENT_RUNS_BACKEND: postgres
+      POSTGRES_DSN: postgresql://kp:kp@postgres:5432/knowledge
+      FLAGD_URL: http://flagd:8016
+      LLM_PROVIDER: MOCK
+      LLM_GATEWAY: direct
+      JOB_BACKEND: inline
+      STORE_BACKEND: memory
+      REDIS_URL: redis://redis:6379/0
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""
+      OTEL_SDK_DISABLED: "true"
+      AGENT_RUN_LEASE_SECONDS: "15"
+      AGENT_RUN_POLL_SECONDS: "0.5"
+
+volumes:
+  coraium_phase6_pg:
