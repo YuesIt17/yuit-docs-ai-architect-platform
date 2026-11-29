@@ -92,6 +92,10 @@ For a minimal local demo, use synthetic non-identifying user profiles, fictional
 - **Interoperability:** evaluate HL7 FHIR only when there is a concrete, permitted healthcare-data integration use case; do not build FHIR just to match an employer's stack.
 - **Actions:** ADK can propose findings, policy assessments and approval requests; an independent trusted backend verifies approver identity, action binding and current permissions before any sensitive mutation. Deterministic compliance decisions must not rely solely on an LLM.
 
+## Engineering Intelligence reference application (proposed)
+
+In addition to Retail GraphRAG and the planned wellness/health-education examples, Coraium can demonstrate an **independently authored synthetic Agentic SDLC scenario** spanning read-only requirements review, authorized engineering knowledge retrieval, deterministic AutoReview, human approval and, only after controls are verified, restricted candidate patch generation. This is an application slice reusing the **Engineering & Governance** track—not another control plane, agent framework or open-source promise of autonomous delivery. Start with a small read-only specification reviewer before any code writing. See [engineering-intelligence.md](./engineering-intelligence.md) and [engineering-intelligence-evidence.md](./engineering-intelligence-evidence.md).
+
 ## Evaluation and performance: compare before choosing
 
 Benchmark **equivalent tasks** with the same local model, prompt/tool/data budgets and hardware. Record p50/p95 end-to-end latency, tool/LLM calls, tokens, retrieval latency, output quality, ACL safety, cost estimate, recovery time and failure rate. Identify A2A network hop overhead and policy enforcement cost explicitly. Do not attribute differences in inference model or number of calls to runtime speed.

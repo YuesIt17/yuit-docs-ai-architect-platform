@@ -64,7 +64,7 @@ sequenceDiagram
   LG-->>A2A: Task result + citations / provenance
   A2A-->>ADK: Scoped results or explicit failure
   ADK-->>API: Findings, uncertainty, audit references
-  API-->>Engineer: Review only; no automatic configuration write
+  API-->>Engineer: Review only - no automatic configuration write
 ```
 
 **Required proof before "implemented":** separate running services and manifests, real A2A task IDs and Agent Cards, denied access tests, failure/deadline behavior, end-to-end trace correlation. API and dataset isolation for health data is not demonstrated by this sequence.
@@ -82,5 +82,23 @@ flowchart TB
   Enterprise --> Eng["Policy / DevSecOps (planned)"]
   Enterprise -. "Regulated healthcare only after explicit assessment" .-> HCare["Healthcare use cases (future)"]
 ```
+
+## View 5 — Engineering Intelligence reference workflow (planned)
+
+```mermaid
+flowchart LR
+  Request["Synthetic engineering requirement"] --> Context["Authorized knowledge retrieval"]
+  Context --> Spec["Structured specification"]
+  Spec --> Checks["Deterministic review"]
+  Checks --> Gate{"Human approval + action digest"}
+  Gate -- "reject / expire" --> Denied["Denied / revision requested"]
+  Gate -- "approve (future)" --> Workspace["Isolated synthetic workspace"]
+  Workspace --> Patch["Candidate patch artifact"]
+  Patch --> Test["Allowlisted tests + review"]
+  Test --> Report["Sanitized evidence / eval report"]
+  Checks --> Report
+```
+
+**All nodes represent intended steps, not deployed functionality.** Code writing requires separately verified filesystem/network isolation, scoped human approval, idempotent action handling and no automatic production deployment. The first slice is read-only retrieval → structured specification → deterministic checks → report. See [Engineering Intelligence reference](./engineering-intelligence.md).
 
 For implementation states, limits, privacy/health-safety gates, and sequencing, read [multi-domain architecture](./multi-domain-architecture.md) and [capability map](./capabilities.md).
