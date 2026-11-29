@@ -64,7 +64,7 @@ sequenceDiagram
   LG-->>A2A: Task result + citations / provenance
   A2A-->>ADK: Scoped results or explicit failure
   ADK-->>API: Findings, uncertainty, audit references
-  API-->>Engineer: Review only; no automatic configuration write
+  API-->>Engineer: Review only - no automatic configuration write
 ```
 
 **Required proof before "implemented":** separate running services and manifests, real A2A task IDs and Agent Cards, denied access tests, failure/deadline behavior, end-to-end trace correlation. API and dataset isolation for health data is not demonstrated by this sequence.
