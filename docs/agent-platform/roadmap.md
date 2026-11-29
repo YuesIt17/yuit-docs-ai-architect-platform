@@ -225,6 +225,25 @@ Before marking any work *verified*, record:
 - Demonstrate at least one Food → Nutrition → Fitness user journey, and one real cross-runtime A2A delegation, with tests and provenance. Do not route every action through A2A.
 - Consider FHIR, regulated healthcare data/hosting or patient workflows only after an explicit use-case and privacy/legal/clinical-safety gate.
 
+## Engineering Intelligence / Agentic SDLC reference track (proposed)
+
+This is a **separate synthetic application scenario** on Coraium Agent Platform, not an alternative architecture or a claim about work performed at any employer. It demonstrates transferability beyond RetailPartnerX without changing the existing GraphRAG implementation. Read [scenario and boundaries](./engineering-intelligence.md) and [acceptance/evidence ledger](./engineering-intelligence-evidence.md).
+
+**Candidate vertical journey:** fictional engineering requirement → authorized retrieval with provenance → structured, testable specification → deterministic architecture/security checks → human-bound approval → proposed patch in a restricted synthetic workspace → allowlisted tests/review → sanitized trace and evaluation report. **No autonomous production deployment.** This journey is a *long-term target*, not a Phase 4 deliverable; approval, isolation and resumability must be verified before any patch-writing or execution.
+
+| Existing phase | Scope extension | Exit evidence |
+| --- | --- | --- |
+| **4 / P0** | Versioned read-only skill/tool contracts and synthetic context fixture, alongside the existing LiteLLM/Flagd/admission hardening | Unauthorized tool, route, and injection-like document content cannot escalate privileges; do not call declarative skill rules a sandbox |
+| **5 / P1** | Independent read-only engineering specification or policy review agent as an optional ADK reference | Schema-validated spec, two real runtime agents with a shared external API, bounded tools and explicit failures |
+| **6 / P1** | Identity/action/version/digest-bound approval, isolated proposed-patch artifact and durable recovery | Rejected/expired/replayed approvals deny mutation; isolated fixture only; no actual code execution before separately verified containment |
+| **7 / P1** | Deterministic AutoReview rules, synthetic golden cases, privacy-safe traces and evaluation feedback | False-positive/negative review, provenance and measured tool/model cost; a redacted trace is reproducible as a regression |
+| **8 / P2** | One scoped synthetic issue/wiki/repository MCP read-only adapter; optional A2A evidence delegation | Real protocol and ACL checks with denial, timeout, agent identity and trace evidence, if used |
+| **Later** | Verified process/network isolation, resource quotas, load/capacity tests and cross-run memory only when justified | Negative isolation and saturation results documented; no production-grade claims from an untested container |
+
+**Execution rule:** complete the narrow read-only specification-review slice before adding patch generation. No new queue, framework, tool fleet, sandbox or integration solely for a diagram. Synthetic repositories and docs must be original; do not import proprietary X5 content, credentials, architecture or code.
+
+**Detailed evidence taxonomy:** keep the capability map's current statuses; the [Engineering Intelligence evidence ledger](./engineering-intelligence-evidence.md) may distinguish `DESIGN_ONLY`, `CONFIGURED`, `MOCK_TESTED`, `RUNTIME_VERIFIED` and `LOAD_TESTED` without claiming production readiness.
+
 ## Learning alongside implementation
 
 Study only when needed to explain or implement an upcoming milestone: ADK Runner/Session/Tool APIs while building the second adapter; execution/idempotency when adding HITL; model quota economics during gateway testing; healthcare privacy principles when designing retention and audit. Prefer small evidence-backed experiments over broad tutorial collections.
