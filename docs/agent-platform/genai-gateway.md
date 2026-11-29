@@ -1,6 +1,6 @@
 # GenAI gateway (LiteLLM)
 
-Optional GenAI gateway owned by this platform. The **closed perimeter remains the default** (`LLM_GATEWAY=direct`): the API talks to MOCK / Ollama / vLLM via [`LLMClient`](../../app/backend/kp/infrastructure/llm.py). Turning on `LLM_GATEWAY=litellm` puts a **LiteLLM proxy** on that path for routing, failover, and metering without leaving the local profile unless you explicitly load the multiprovider config.
+Optional GenAI gateway owned by this platform. The **closed perimeter remains the default** (`LLM_GATEWAY=direct`): the API talks to MOCK / Ollama / vLLM via [`LLMClient`](../../app/backend/kp/infrastructure/llm.py). The ADK reviewer uses that same client and does not call Gemini or Vertex on its own. Turning on `LLM_GATEWAY=litellm` puts a **LiteLLM proxy** on that path for routing, failover, and metering without leaving the local profile unless you explicitly load the multiprovider config.
 
 ADR: [ADR-012](../../architecture/adr/ADR-012-genai-gateway.md).
 

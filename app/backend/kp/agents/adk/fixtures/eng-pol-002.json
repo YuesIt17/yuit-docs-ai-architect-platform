@@ -1,0 +1,10 @@
+{
+  "doc_id": "eng-pol-002",
+  "chunk_id": "eng-pol-002#rule",
+  "title": "Runtime session isolation",
+  "classification": "internal",
+  "allowed_roles": ["store_associate", "category_manager", "compliance_officer"],
+  "keywords": ["checkpoint", "session", "langgraph", "second runtime"],
+  "rule": "A second agent runtime must leave the existing workflow runnable. Session checkpoints belong to one runtime and are not migrated to another.",
+  "text": "A second agent runtime must leave the existing workflow runnable. Session checkpoints belong to one runtime and are not migrated to another. This excerpt is fictional Coraium engineering policy."
+}

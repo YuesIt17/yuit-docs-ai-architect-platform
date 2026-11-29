@@ -14,6 +14,7 @@ from kp.agents.registry import (
     AgentPolicyDeniedError,
     AgentRuntimeUnsupportedError,
 )
+from kp.agents.runtime import RuntimeTurn, get_runtime
 from kp.application.audit import record_request_audit
 from kp.config import Settings
 from kp.deps import AppContainer
@@ -191,6 +192,7 @@ class ChatService:
         known = self.c.registry.get(agent_id)
         if known is not None:
             self._turn_attrs["agent_version"] = known.metadata.version
+            self._turn_attrs["runtime"] = known.spec.runtime
         if flags.kill_switch or not flags.agent_enabled:
             raise AgentKillSwitchError(agent_id)
         manifest = self.c.registry.admit(
@@ -201,23 +203,73 @@ class ChatService:
         )
         return manifest, flags, agent_id
 
-    def _agent_input(
+    async def _invoke_runtime(
         self,
+        manifest: AgentManifest,
         *,
-        request_id: str,
         message: str,
         principal: Principal,
+        request_id: str,
+        session_id: str,
         model_alias: str,
+        thread_id: str | None,
     ) -> dict[str, Any]:
-        return {
-            "request_id": request_id,
-            "message": message,
-            "modality": "chat",
-            "role": principal.role,
-            "user_id": principal.user_id,
-            "errors": [],
-            "model_alias": model_alias,
-        }
+        adapter = get_runtime(manifest.spec.runtime)
+        turn = RuntimeTurn(
+            manifest=manifest,
+            request_id=request_id,
+            session_id=session_id,
+            message=message,
+            principal=principal,
+            model_alias=model_alias,
+            thread_id=thread_id,
+            agent=self.c.agent,
+            llm=self.c.llm,
+        )
+        with span(
+            "agent",
+            runtime=adapter.runtime,
+            request_id=request_id,
+            agent_id=manifest.metadata.id,
+        ):
+            state = await adapter.invoke(turn)
+            if not state.get("trace_id"):
+                state["trace_id"] = current_trace_id()
+        return state
+
+    def _finish_turn(
+        self,
+        state: dict[str, Any],
+        *,
+        message: str,
+        principal: Principal,
+        request_id: str,
+        session_id: str,
+        started: float,
+        in_dialog: bool,
+        flags: FlagEvaluation,
+        cache: bool,
+    ) -> ChatResponse:
+        state = self._enrich(state)
+        state["prompt_version"] = flags.prompt_version
+        record_request_audit(self.c, self.settings, request_id, principal, state, started, "chat")
+        citations = [Citation(**x) for x in state.get("citations") or []]
+        if cache and not in_dialog:
+            self._maybe_put_cache(message, principal, state)
+        metrics.CACHE_HIT_RATE.set(self.c.cache.hit_rate)
+        metrics.REQUESTS.labels(endpoint="chat", status=state.get("acl_decision", "allow")).inc()
+        cfg = self.c.llm.get_config()
+        return ChatResponse(
+            answer=state.get("answer", ""),
+            citations=citations,
+            session_id=session_id,
+            request_id=request_id,
+            degraded=state.get("degraded", False),
+            acl_decision=state.get("acl_decision", "allow"),
+            model_uri=state.get("model_uri") or cfg.model_uri,
+            llm_provider=cfg.provider,
+            index_version=self.settings.index_version,
+        )
 
     def _audit_admission_denial(
         self,
@@ -228,7 +280,7 @@ class ChatService:
         started: float,
     ) -> None:
         decision = "deny_policy" if isinstance(exc, AgentPolicyDeniedError) else "deny_runtime"
-        reason = exc.reason if isinstance(exc, AgentPolicyDeniedError) else exc.runtime
+        reason = exc.reason
         denied = self._enrich(
             {
                 "answer": "",
@@ -252,7 +304,7 @@ class ChatService:
         session_id = body.session_id or str(uuid.uuid4())
         thread = self.thread_id(principal, body.session_id) if body.session_id else None
         try:
-            _manifest, flags, agent_id = self.require_agent(body, principal)
+            manifest, flags, agent_id = self.require_agent(body, principal)
         except AgentKillSwitchError:
             denied = self._enrich(
                 {
@@ -308,39 +360,56 @@ class ChatService:
                 index_version=self.settings.index_version,
             )
         message = guard.text
-
-        # A follow-up depends on the earlier turns, so the question alone cannot key a cached answer.
-        in_dialog = bool(thread and await self.c.agent.session_history(thread))
-        cached = None
-        if not in_dialog:
-            with span("cache", request_id=request_id, role=principal.role, agent_id=agent_id):
-                cached = self._lookup_cache(message, principal)
-        if cached:
-            if thread:
-                await self.c.agent.record_turn(thread, message, cached.answer, list(cached.source_doc_ids))
-            metrics.CACHE_HIT_RATE.set(self.c.cache.hit_rate)
-            metrics.REQUESTS.labels(endpoint="chat", status="cache").inc()
-            state = self._enrich(
-                {
-                    "answer": cached.answer,
-                    "citations": cached.citations,
-                    "acl_decision": "allow_cache",
-                    "degraded": False,
-                    "model_uri": "cache://semantic",
-                    # Cache hit: no inference token recount
-                    "tokens_in": 0,
-                    "tokens_out": 0,
-                    "trace_id": current_trace_id(),
-                }
+        adapter = get_runtime(manifest.spec.runtime)
+        if body.stream and not adapter.capabilities.stream:
+            unsupported = AgentRuntimeUnsupportedError(
+                agent_id,
+                manifest.spec.runtime,
+                reason="unsupported_capability",
             )
-            record_request_audit(self.c, self.settings, request_id, principal, state, started, "chat")
-            if body.stream:
-                return ("stream", self._cache_stream(cached, request_id, session_id))
-            return self._cache_response(cached=cached, session_id=session_id, request_id=request_id)
+            self._audit_admission_denial(
+                unsupported, request_id=request_id, principal=principal, started=started
+            )
+            raise unsupported
+
+        # GraphRAG cache and checkpoints stay on the LangGraph runtime only.
+        in_dialog = False
+        if adapter.runtime == "langgraph":
+            in_dialog = bool(thread and await self.c.agent.session_history(thread))
+            cached = None
+            if not in_dialog:
+                with span("cache", request_id=request_id, role=principal.role, agent_id=agent_id):
+                    cached = self._lookup_cache(message, principal)
+            if cached:
+                if thread:
+                    await self.c.agent.record_turn(
+                        thread, message, cached.answer, list(cached.source_doc_ids)
+                    )
+                metrics.CACHE_HIT_RATE.set(self.c.cache.hit_rate)
+                metrics.REQUESTS.labels(endpoint="chat", status="cache").inc()
+                state = self._enrich(
+                    {
+                        "answer": cached.answer,
+                        "citations": cached.citations,
+                        "acl_decision": "allow_cache",
+                        "degraded": False,
+                        "model_uri": "cache://semantic",
+                        "tokens_in": 0,
+                        "tokens_out": 0,
+                        "trace_id": current_trace_id(),
+                    }
+                )
+                record_request_audit(
+                    self.c, self.settings, request_id, principal, state, started, "chat"
+                )
+                if body.stream:
+                    return ("stream", self._cache_stream(cached, request_id, session_id))
+                return self._cache_response(cached=cached, session_id=session_id, request_id=request_id)
 
         if body.stream:
             metrics.REQUESTS.labels(endpoint="chat", status="stream").inc()
             events = self._event_stream(
+                manifest,
                 message,
                 principal,
                 request_id,
@@ -352,38 +421,25 @@ class ChatService:
             )
             return ("stream", events)
 
-        state = await self.c.agent.arun(
-            self._agent_input(
-                request_id=request_id,
-                message=message,
-                principal=principal,
-                model_alias=flags.model_route,
-            ),
+        state = await self._invoke_runtime(
+            manifest,
+            message=message,
+            principal=principal,
+            request_id=request_id,
+            session_id=session_id,
+            model_alias=flags.model_route,
             thread_id=thread,
         )
-        # Attach active OTel trace for audit / Loki↔Tempo correlation
-        if not state.get("trace_id"):
-            state["trace_id"] = current_trace_id()
-        state = self._enrich(state)
-        # Effective prompt version from flags is recorded for rollout audit.
-        state["prompt_version"] = flags.prompt_version
-        record_request_audit(self.c, self.settings, request_id, principal, state, started, "chat")
-        citations = [Citation(**x) for x in state.get("citations") or []]
-        if not in_dialog:
-            self._maybe_put_cache(message, principal, state)
-        metrics.CACHE_HIT_RATE.set(self.c.cache.hit_rate)
-        metrics.REQUESTS.labels(endpoint="chat", status=state.get("acl_decision", "allow")).inc()
-        cfg = self.c.llm.get_config()
-        return ChatResponse(
-            answer=state.get("answer", ""),
-            citations=citations,
-            session_id=session_id,
+        return self._finish_turn(
+            state,
+            message=message,
+            principal=principal,
             request_id=request_id,
-            degraded=state.get("degraded", False),
-            acl_decision=state.get("acl_decision", "allow"),
-            model_uri=state.get("model_uri") or cfg.model_uri,
-            llm_provider=cfg.provider,
-            index_version=self.settings.index_version,
+            session_id=session_id,
+            started=started,
+            in_dialog=in_dialog,
+            flags=flags,
+            cache=adapter.runtime == "langgraph",
         )
 
     async def _deny_stream(
@@ -441,6 +497,7 @@ class ChatService:
 
     async def _event_stream(
         self,
+        manifest: AgentManifest,
         message: str,
         principal: Principal,
         request_id: str,
@@ -450,13 +507,13 @@ class ChatService:
         in_dialog: bool,
         model_alias: str,
     ) -> AsyncIterator[str]:
-        state = await self.c.agent.arun(
-            self._agent_input(
-                request_id=request_id,
-                message=message,
-                principal=principal,
-                model_alias=model_alias,
-            ),
+        state = await self._invoke_runtime(
+            manifest,
+            message=message,
+            principal=principal,
+            request_id=request_id,
+            session_id=session_id,
+            model_alias=model_alias,
             thread_id=thread,
         )
         if not in_dialog:

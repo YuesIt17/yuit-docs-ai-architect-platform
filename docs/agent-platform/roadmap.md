@@ -89,7 +89,7 @@ The diagram is a **target**, not a deployed topology. A runtime adapter is a con
 
 ## Delivery plan (capabilities before technologies)
 
-Each phase needs an ADR when a real trade-off warrants one, executable tests, documented limitations and a reproducible demonstration. Phases **1–3 already exist in code**; remaining phases are planned, not delivered.
+Each phase needs an ADR when a real trade-off warrants one, executable tests, documented limitations and a reproducible demonstration. Phases **1–4** exist in code. Phase 4's live LiteLLM + Ollama + Flagd smoke is **BLOCKED** (Docker engine unavailable on 2026-11-29); see [phase-4-evidence.md](./phase-4-evidence.md). Phase 5 has one in-process ADK reviewer, unit-tested on MOCK. Live model tool-calling is **not verified**. Later phases are planned, not delivered.
 
 ### Foundation already implemented — Phases 1–3
 
@@ -109,7 +109,7 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 - Marked gateway mocks and provider exceptions are not returned as cited KB answers. The direct MOCK success path is unchanged.
 - Closed-provider allowlist for admin `base_url` is unchanged. Observable egress of the gateway profile is **not verified**.
 
-**Exit evidence:** unit and eval tests for the items above. Live Compose smoke is recorded separately as **PASS / FAIL / BLOCKED**. No production-readiness claim. Google ADK and A2A are not part of this slice.
+**Exit evidence:** unit and eval tests for the items above. The 2026-11-29 local run is in [phase-4-evidence.md](./phase-4-evidence.md): unit and deterministic eval **PASS** on MOCK; Compose smoke **BLOCKED** because Docker was not running. No production-readiness claim. Google ADK and A2A are not part of this slice.
 
 ### Phase 5 — Optional second orchestrator: Google ADK (P1)
 
@@ -123,7 +123,7 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 - Test both runtimes for permission boundaries, gateway use, correct trace labels, failure propagation and equivalent **platform** API results. Compare output quality on a small common dataset; do not promise identical outputs.
 - Optional: ADK sub-agents or a bounded planner/reflection loop only if needed to prove a non-fixed agent pattern.
 
-**Exit evidence:** two distinct manifests, one LangGraph GraphRAG agent and one ADK tool agent, invokable via the same authenticated API with the same external controls; local models only by default. No rewriting GraphRAG in ADK merely for parity.
+**Exit evidence:** `engineering-policy-reviewer` is registered and invoked through the same API as `graphrag-chat` ([adk-runtime.md](./adk-runtime.md), [ADR-014](../../architecture/adr/ADR-014-adk-runtime.md)). Unit tests cover the shared response contract, the read-only lookup, denied tools/roles/models, a prompt injection inside a fixture, gateway failure, timeout, and concurrent alias arguments. Direct MOCK chooses the lookup deterministically; that is not live model tool-calling. Live LiteLLM and Ollama were **not verified**. ADK streaming, cancel, and resume are not implemented. Checkpoints are not portable. A2A is not part of this slice.
 
 ### Phase 6 — Durable execution and human approval (P1)
 

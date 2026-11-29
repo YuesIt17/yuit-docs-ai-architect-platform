@@ -46,13 +46,18 @@ class AgentKillSwitchError(AgentRegistryError):
 class AgentRuntimeUnsupportedError(AgentRegistryError):
     """The manifest runtime is registered but this process cannot execute it."""
 
-    def __init__(self, agent_id: str, runtime: str):
+    def __init__(self, agent_id: str, runtime: str, *, reason: str | None = None):
         self.agent_id = agent_id
         self.runtime = runtime
-        super().__init__(
-            f"agent {agent_id!r} runtime={runtime!r} "
-            "is not invokable via this endpoint yet; use its API trigger path"
-        )
+        self.reason = reason or runtime
+        if self.reason == "unsupported_capability":
+            message = f"agent {agent_id!r} runtime={runtime!r} does not support this capability"
+        else:
+            message = (
+                f"agent {agent_id!r} runtime={runtime!r} "
+                "is not invokable via this endpoint yet; use its API trigger path"
+            )
+        super().__init__(message)
 
 
 class AgentPolicyDeniedError(AgentRegistryError):
@@ -64,10 +69,14 @@ class AgentPolicyDeniedError(AgentRegistryError):
         super().__init__(f"agent {agent_id} denied: {reason}")
 
 
-# The chat path always runs KnowledgeAgent. The entrypoint string is not imported.
+# Entrypoint strings are compared, never imported. User-supplied module paths are rejected.
 APPROVED_LANGGRAPH_ENTRYPOINT = "kp.agent.graph:KnowledgeAgent"
+APPROVED_ADK_ENTRYPOINT = "kp.agents.adk.reviewer:EngineeringPolicyReviewer"
+APPROVED_ENTRYPOINTS = frozenset({APPROVED_LANGGRAPH_ENTRYPOINT, APPROVED_ADK_ENTRYPOINT})
 # Tools the fixed GraphRAG graph actually executes. Anything else is denied.
 APPROVED_LANGGRAPH_TOOLS = frozenset({"graph_retrieve", "vector_retrieve"})
+# The only tool the ADK reviewer is allowed to execute.
+APPROVED_ADK_TOOLS = frozenset({"lookup_engineering_policy"})
 # LiteLLM aliases shipped in the local gateway config and Flagd definitions.
 APPROVED_GATEWAY_ALIASES = frozenset({"chat-default", "chat-mock"})
 
@@ -177,21 +186,45 @@ class AgentRegistry:
     def admit(self, agent_id: str, role: str, *, model_route: str, gateway: str) -> AgentManifest:
         """Authorize a run and reject bindings this process cannot enforce.
 
-        Network and process sandbox fields stay declarative. This check only
-        allows the fixed LangGraph GraphRAG entrypoint and its two builtin tools.
+        Network and process sandbox fields stay declarative. LangGraph still
+        allows only the fixed GraphRAG entrypoint and its two builtin tools.
+        The ADK reviewer allows only its approved entrypoint and read-only
+        policy lookup. An unknown runtime does not fall back to LangGraph.
         """
         manifest = self.authorize(agent_id, role)
-        if manifest.spec.runtime != "langgraph":
-            raise AgentRuntimeUnsupportedError(agent_id, manifest.spec.runtime)
+        runtime = manifest.spec.runtime
+        if runtime == "langgraph":
+            self._admit_langgraph(agent_id, manifest)
+        elif runtime == "adk":
+            self._admit_adk(agent_id, manifest)
+        else:
+            raise AgentRuntimeUnsupportedError(agent_id, runtime)
+        if gateway == "litellm" and (model_route or "").strip() not in APPROVED_GATEWAY_ALIASES:
+            raise AgentPolicyDeniedError(agent_id, "disallowed_model")
+        return manifest
+
+    @staticmethod
+    def _admit_langgraph(agent_id: str, manifest: AgentManifest) -> None:
         if manifest.spec.entrypoint != APPROVED_LANGGRAPH_ENTRYPOINT:
             raise AgentPolicyDeniedError(agent_id, "unapproved_entrypoint")
         tool_ids = {tool.id for tool in manifest.spec.tools}
         tool_kinds = {tool.kind for tool in manifest.spec.tools}
         if tool_ids != APPROVED_LANGGRAPH_TOOLS or tool_kinds != {"builtin"}:
             raise AgentPolicyDeniedError(agent_id, "disallowed_tool")
-        if gateway == "litellm" and (model_route or "").strip() not in APPROVED_GATEWAY_ALIASES:
-            raise AgentPolicyDeniedError(agent_id, "disallowed_model")
-        return manifest
+
+    @staticmethod
+    def _admit_adk(agent_id: str, manifest: AgentManifest) -> None:
+        if manifest.spec.entrypoint != APPROVED_ADK_ENTRYPOINT:
+            raise AgentPolicyDeniedError(agent_id, "unapproved_entrypoint")
+        tool_ids = {tool.id for tool in manifest.spec.tools}
+        tool_kinds = {tool.kind for tool in manifest.spec.tools}
+        sandbox_ids = set(manifest.spec.sandbox.tool_allowlist)
+        if (
+            tool_ids != APPROVED_ADK_TOOLS
+            or tool_kinds != {"builtin"}
+            or sandbox_ids != APPROVED_ADK_TOOLS
+        ):
+            raise AgentPolicyDeniedError(agent_id, "disallowed_tool")
 
     def resolve(self, agent_id: str, settings: Settings, llm: LLMClient) -> ResolvedAgent:
         manifest = self.require(agent_id)
