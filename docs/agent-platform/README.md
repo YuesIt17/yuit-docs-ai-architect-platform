@@ -7,6 +7,8 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [brand-assets/coraium-agent-platform.svg](brand-assets/coraium-agent-platform.svg) | Coraium Agent Platform logo for README / repository branding |
 | [public-architecture.md](public-architecture.md) | Mermaid views: platform, domain map, A2A reference sequence and product scope |
 | [open-source-strategy.md](open-source-strategy.md) | OSS release readiness, licensing, community and promotion plans |
+| [engineering-intelligence.md](engineering-intelligence.md) | Planned synthetic Engineering Intelligence / Agentic SDLC reference scenario, boundaries and phase mapping |
+| [engineering-intelligence-evidence.md](engineering-intelligence-evidence.md) | Status granularity, acceptance gates, negative tests and repeatable evidence template |
 | [multi-domain-architecture.md](multi-domain-architecture.md) | Proposed Domain Intelligence (LangGraph), Engineering & Governance (Google ADK), A2A and healthcare/wellness boundaries |
 | [roadmap.md](roadmap.md) | Capability-first delivery plan with LangGraph and optional Google ADK |
 | [capabilities.md](capabilities.md) | Current platform coverage, existing equivalents, product improvements and gaps |
