@@ -37,6 +37,22 @@ Source of truth for the intended split and sequence: [multi-domain architecture]
 
 **Personal Life Assistant** (food, wellness, fitness) and **Enterprise Agent Platform** (retail, governance, possible healthcare later) are product concepts, not currently shipped offerings. Keep health data isolated and never imply regulatory certification.
 
+## Engineering Intelligence / Agentic SDLC (proposed synthetic reference)
+
+This track is an independent **future reference application**, not a replacement for RetailPartnerX and not evidence of implementation or employment experience. See [scenario](./engineering-intelligence.md) and [evidence ledger](./engineering-intelligence-evidence.md).
+
+| Proposed capability | Current baseline | Required next proof | Priority |
+| --- | --- | --- | --- |
+| Synthetic engineering context and provenance | ACL-aware retail retrieval and source citations | Original read-only issue/spec/ADR fixture; scoped access, versioned sources and prompt-injection denial | P0/P1 |
+| Versioned agent skills / tool contracts | AgentManifest and declarative tool metadata | Approved read-only schemas and **enforced** tool authorization; skills are not security boundaries | P0 |
+| Structured specification reviewer | Future ADK second runtime; no proven agent yet | Bounded read-only agent with schema-valid outputs, uncertainty, negative access tests and recorded runtime trace | P1 |
+| AutoReview / deterministic checks | Existing CI/evaluation foundations | Synthetic rule cases, failure reports, false-positive review and trace-to-eval regression evidence | P1 |
+| Human-approved patch proposal | Agent run ledger/HITL and isolated execution not yet demonstrated | Actor/action/version/digest-bound approval, restricted fixture workspace, no automatic push/deployment, idempotent recovery | P1 / later |
+| Read-only engineering adapters | MCP and cross-system A2A are planned, not verified | One synthetic MCP tool first; A2A only for an independently deployed agent task with real protocol/auth tests | P2 |
+| Engineering run evidence | OTel/LGTM and mock/deterministic evaluations | Exact commands, versioned fixtures, sanitized traces, negative cases, measured latency/tokens and explicit limitations | P1 |
+
+**Evidence fidelity:** project-wide `planned / implemented / verified / optional` statuses remain in force. The evidence ledger adds granular stages; `MOCK_TESTED` never implies a live model/gateway test or production readiness. No employer-specific source material belongs in the public reference.
+
 ## Product and document intelligence
 
 | Capability | Existing | Carefully scoped improvement |
