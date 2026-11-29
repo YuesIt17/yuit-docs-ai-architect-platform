@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from pydantic import model_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Asymmetric only: an HMAC entry would let the public JWKS key act as a shared secret.
@@ -118,9 +118,26 @@ class Settings(BaseSettings):
     agent_manifests_dir: str = ""
     default_agent_id: str = "graphrag-chat"
 
+    # Durable agent runs (ADR-015). memory avoids a Postgres requirement for unit tests.
+    agent_runs_backend: str = "memory"
+    agent_run_lease_seconds: float = 30.0
+    agent_run_max_attempts: int = 3
+    agent_run_approval_ttl_seconds: float = 900.0
+    agent_run_deadline_seconds: float = 3600.0
+    agent_run_sse_heartbeat_seconds: float = 15.0
+    agent_run_poll_seconds: float = 0.5
+    agent_run_gateway_probe: bool = False
+
     @property
     def oidc_algorithm_list(self) -> list[str]:
         return [a.strip() for a in self.oidc_algorithms.split(",") if a.strip()]
+
+    @field_validator("agent_runs_backend")
+    @classmethod
+    def _runs_backend(cls, value: str) -> str:
+        if value not in {"memory", "postgres"}:
+            raise ValueError("AGENT_RUNS_BACKEND must be memory or postgres")
+        return value
 
     @model_validator(mode="after")
     def _auth_modes_cannot_mix(self) -> "Settings":

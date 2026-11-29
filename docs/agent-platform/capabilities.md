@@ -12,8 +12,8 @@ This is the **capability inventory** for Coraium Agent Platform. RetailPartnerX 
 | Orchestrator choice | LangGraph GraphRAG plus one in-process Google ADK reviewer (`engineering-policy-reviewer`), unit-tested on MOCK. Live model tool-calling is not verified | No checkpoint portability. ADK streaming, cancel, and resume are not implemented | P1 |
 | Agent tools and interoperability | Retrieval nodes, declarative tool schema, SSE. ADK reviewer executes only `lookup_engineering_policy` | MCP for one read-only tool; A2A/AG-UI when justified | P0/P2 |
 | Model gateway | Direct client and LiteLLM profiles, aliases, attribution. Desktop proxy + mock aliases verified. Request-scoped alias and ungrounded outage/mock answers are unit-tested | Live Ollama-primary smoke, measured usage/budget, and a recorded egress check | P0 |
-| Progressive rollout | Flagd/in-memory evaluator, kill-switch at admission. OFREP timeout or error fails closed for new runs (unit-tested) | Live Flagd smoke, safe mid-run cancellation, verified rollout and rollback | P0 |
-| Durable execution | LangGraph checkpoints, PostgreSQL and Celery ingestion | Agent run ledger, retries, approval, recovery, idempotent side effects; Temporal optional | P1 |
+| Progressive rollout | Flagd/in-memory evaluator, kill-switch at admission. OFREP timeout or error fails closed for new runs (unit-tested). The client uses Flagd's bulk OFREP route | Live API admission after that client change was not re-checked in Compose. No safe mid-run cancellation | P0 |
+| Durable execution | PostgreSQL ledger `agent_platform` and a lease worker for one simulated acknowledgement. Memory tests and `TEST_POSTGRES_DSN` integration passed on 2026-11-29. Default backend remains memory | Compose restart drill did not finish in that run. No Temporal. Chat audit is still in memory | P1 |
 | Identity/permissions | Role ACL, Keycloak/Go BFF option | Agent identity, delegated user scopes, tool-level authorization and credential isolation | P0/P1 |
 | Secrets | Vault + External Secrets Operator templates, dynamic PostgreSQL DSN design | End-to-end rotation/revocation verification, no secrets in logs or agent manifests | P1 |
 | Reliability | OTel/LGTM, load tests, SRE documentation | Agent SLIs/SLOs, gateway failure drill, dashboards, actionable runbooks | P1 |
@@ -47,7 +47,7 @@ This track is an independent **future reference application**, not a replacement
 | Versioned agent skills / tool contracts | AgentManifest and declarative tool metadata | Approved read-only schemas and **enforced** tool authorization; skills are not security boundaries | P0 |
 | Structured specification reviewer | Future ADK second runtime; no proven agent yet | Bounded read-only agent with schema-valid outputs, uncertainty, negative access tests and recorded runtime trace | P1 |
 | AutoReview / deterministic checks | Existing CI/evaluation foundations | Synthetic rule cases, failure reports, false-positive review and trace-to-eval regression evidence | P1 |
-| Human-approved patch proposal | Agent run ledger/HITL and isolated execution not yet demonstrated | Actor/action/version/digest-bound approval, restricted fixture workspace, no automatic push/deployment, idempotent recovery | P1 / later |
+| Human-approved patch proposal | Simulated acknowledgement ledger only (`record_demo_policy_acknowledgement`). Approval is bound to actor, digest, and version. Isolated patch generation is not implemented | Restricted fixture workspace, no automatic push/deployment | P1 / later |
 | Read-only engineering adapters | MCP and cross-system A2A are planned, not verified | One synthetic MCP tool first; A2A only for an independently deployed agent task with real protocol/auth tests | P2 |
 | Engineering run evidence | OTel/LGTM and mock/deterministic evaluations | Exact commands, versioned fixtures, sanitized traces, negative cases, measured latency/tokens and explicit limitations | P1 |
 

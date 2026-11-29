@@ -1,0 +1,8 @@
+# Overlay for a gateway smoke that must not start Ollama or vLLM.
+# Usage, from app/infra:
+#   docker compose -f docker-compose.yml -f docker-compose.phase6-mock.yml --profile gateway --profile flags up -d litellm-db litellm flagd
+# Do not add --profile llm or --profile vllm.
+services:
+  litellm:
+    volumes: !override
+      - ./litellm/config.gateway-mock-only.yaml:/app/config.yaml:ro

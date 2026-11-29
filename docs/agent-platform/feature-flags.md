@@ -30,7 +30,7 @@ FEATURE_FLAGS_ENABLED=true
 
 When `FLAGD_URL` is empty, the API evaluates defaults from the JSON file (deterministic; fractional targeting is not applied in-process).
 
-When `FLAGD_URL` is set and Flagd times out or returns an error, **security flags fail closed**: new `/v1/chat` and `/v1/agents/{id}/invoke` calls return **503** with audit `acl_decision=deny_kill_switch` and `flag_provider=flagd_unavailable`. `prompt_version` and `model_route` stay on the file defaults and do not allow the turn. This is admission-time only. An in-flight graph run is not cancelled. Live Flagd is **not verified** until the Compose profile below is exercised. In-process tests cover the timeout and HTTP-error paths.
+When `FLAGD_URL` is set, the API posts once to `{FLAGD_URL}/ofrep/v1/evaluate/flags` and reads each flag from the returned `flags` array. flagd v0.11.1 answers that bulk route. `POST /ofrep/v1/evaluate/flags/{key}` on that release did not return a value (404 on the shorter path, 400 or a hang on the single-flag path). A timeout or HTTP error still fails closed: new `/v1/chat`, `/v1/agents/{id}/invoke`, and `/v1/agent-runs` calls return **503** with audit `acl_decision=deny_kill_switch` and `flag_provider=flagd_unavailable`. `prompt_version` and `model_route` stay on the file defaults and do not allow the turn. This is admission-time only. An in-flight graph run is not cancelled. In-process tests cover the timeout, HTTP-error, and bulk-success paths. The 2026-11-29 Compose note is in [phase-4-evidence.md](./phase-4-evidence.md) and [phase-6-evidence.md](./phase-6-evidence.md).
 
 ## Kill-switch demo
 

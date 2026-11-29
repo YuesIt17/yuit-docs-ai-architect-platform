@@ -1,0 +1,22 @@
+# Test-only LiteLLM config. Every alias is a labeled mock.
+# This file does not reference Ollama, vLLM, or a paid provider.
+# A mock response is not a grounded knowledge-base answer and cannot authorize a side effect.
+model_list:
+  - model_name: chat-default
+    litellm_params:
+      model: openai/mock-graph-rag
+      api_key: not-needed
+      mock_response: "[gateway-mock] Deterministic gateway mock. Not a grounded knowledge-base answer."
+  - model_name: chat-mock
+    litellm_params:
+      model: openai/mock-graph-rag
+      api_key: not-needed
+      mock_response: "[gateway-mock] Deterministic gateway mock. Not a grounded knowledge-base answer."
+
+litellm_settings:
+  drop_params: true
+  num_retries: 0
+  request_timeout: 5
+
+general_settings:
+  master_key: sk-kp-local-gateway

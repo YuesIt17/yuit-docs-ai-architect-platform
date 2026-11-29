@@ -94,29 +94,33 @@ class FeatureFlagService:
             return variants[default_name]
         return fallback
 
-    def _ofrep_value(self, key: str, context: dict[str, Any]) -> Any:
-        """Read one flag from Flagd. Raises FlagdUnavailable; does not fall open."""
+    def _ofrep_values(self, context: dict[str, Any]) -> dict[str, Any]:
+        """Read the Flagd bulk evaluation. Raises FlagdUnavailable; does not fall open.
+
+        flagd v0.11.1 serves ``POST /ofrep/v1/evaluate/flags``. The single-flag path
+        ``/ofrep/v1/evaluate/flags/{key}`` does not return a value on that release.
+        """
         base = (self.settings.flagd_url or "").rstrip("/")
-        url = f"{base}/ofrep/v1/evaluate/{key}"
+        url = f"{base}/ofrep/v1/evaluate/flags"
         try:
             with httpx.Client(timeout=2.0, trust_env=False) as client:
                 resp = client.post(url, json={"context": context})
         except Exception as exc:
-            raise FlagdUnavailable(key) from exc
+            raise FlagdUnavailable("flags") from exc
         if resp.status_code >= 400:
-            raise FlagdUnavailable(key)
+            raise FlagdUnavailable("flags")
         try:
             data = resp.json()
         except Exception as exc:
-            raise FlagdUnavailable(key) from exc
-        if isinstance(data, dict) and "value" in data:
-            return data["value"]
-        variant = data.get("variant") if isinstance(data, dict) else None
-        flag = self._defs.get(key) or {}
-        variants = flag.get("variants") or {}
-        if variant in variants:
-            return variants[variant]
-        raise FlagdUnavailable(key)
+            raise FlagdUnavailable("flags") from exc
+        rows = data.get("flags") if isinstance(data, dict) else None
+        if not isinstance(rows, list):
+            raise FlagdUnavailable("flags")
+        values: dict[str, Any] = {}
+        for row in rows:
+            if isinstance(row, dict) and "key" in row and "value" in row:
+                values[str(row["key"])] = row["value"]
+        return values
 
     def _fail_closed(self) -> FlagEvaluation:
         """Security flags deny new runs. Prompt and model stay on the file defaults."""
@@ -169,11 +173,12 @@ class FeatureFlagService:
             "user_id": user_id,
         }
         try:
-            kill_switch = bool(self._ofrep_value(FLAG_KILL_SWITCH, context))
-            agent_enabled = bool(self._ofrep_value(FLAG_AGENT_ENABLED, context))
-            prompt_version = str(self._ofrep_value(FLAG_PROMPT_VERSION, context))
-            model_route = str(self._ofrep_value(FLAG_MODEL_ROUTE, context))
-        except FlagdUnavailable:
+            values = self._ofrep_values(context)
+            kill_switch = bool(values[FLAG_KILL_SWITCH])
+            agent_enabled = bool(values[FLAG_AGENT_ENABLED])
+            prompt_version = str(values[FLAG_PROMPT_VERSION])
+            model_route = str(values[FLAG_MODEL_ROUTE])
+        except (FlagdUnavailable, KeyError, TypeError):
             return self._fail_closed()
         return FlagEvaluation(
             kill_switch=kill_switch,

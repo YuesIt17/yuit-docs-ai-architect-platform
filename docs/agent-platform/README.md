@@ -16,8 +16,10 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [delivery-workflow.md](delivery-workflow.md) | Requirements, OpenSpec-compatible proposals, ADRs, evidence and PR governance |
 | [agents.md](agents.md) | Declarative manifests + `/v1/agents` how-to |
 | [adk-runtime.md](adk-runtime.md) | Read-only Google ADK engineering-policy reviewer |
+| [agent-runs.md](agent-runs.md) | Simulated acknowledgement ledger, approval, and recovery |
 | [phase-4-evidence.md](phase-4-evidence.md) | Phase 4 unit, eval, and Compose smoke record |
+| [phase-6-evidence.md](phase-6-evidence.md) | Phase 6 ledger tests and the 2026-11-29 Docker run |
 | [genai-gateway.md](genai-gateway.md) | LiteLLM gateway profiles and request path |
 | [feature-flags.md](feature-flags.md) | Flagd / kill-switch |
 
-ADRs: [ADR-011](../../architecture/adr/ADR-011-agent-manifest-registry.md) · [ADR-012](../../architecture/adr/ADR-012-genai-gateway.md) · [ADR-013](../../architecture/adr/ADR-013-feature-flags.md) · [ADR-014](../../architecture/adr/ADR-014-adk-runtime.md)
+ADRs: [ADR-011](../../architecture/adr/ADR-011-agent-manifest-registry.md) · [ADR-012](../../architecture/adr/ADR-012-genai-gateway.md) · [ADR-013](../../architecture/adr/ADR-013-feature-flags.md) · [ADR-014](../../architecture/adr/ADR-014-adk-runtime.md) · [ADR-015](../../architecture/adr/ADR-015-durable-agent-runs-and-approval.md)
