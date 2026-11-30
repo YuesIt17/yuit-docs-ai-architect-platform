@@ -17,6 +17,7 @@ A navigable System Design package for **Coraium Agent Platform**, with **RetailP
 | 5. Critical flows | [04-critical-flows.md](04-critical-flows.md) | How do requests, approvals, failures and retries behave? |
 | 6. Verification | [05-reliability-security-validation.md](05-reliability-security-validation.md) | What evidence would falsify each design claim? |
 | 7. Evolution | [06-decisions-and-roadmap.md](06-decisions-and-roadmap.md) | Trade-offs, ADR links, sequence, gates |
+| 8. Diagram conventions | [07-diagram-conventions.md](07-diagram-conventions.md) | Mermaid in MD, canonical Structurizr, AI-readable views |
 
 ## Source-of-truth hierarchy
 
