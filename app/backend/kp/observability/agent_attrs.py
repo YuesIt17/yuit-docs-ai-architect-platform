@@ -29,6 +29,34 @@ ALLOWED_ATTR_KEYS = frozenset(
         "mode",
         "role",
         "model_uri",
+        # Phase 8. Identifiers may ride on spans. They are not metric labels.
+        "protocol",
+        "operation",
+        "service_id",
+        "task_id",
+        "duration_ms",
+    }
+)
+
+PROTOCOLS = frozenset({"local", "mcp", "a2a"})
+OPERATIONS = frozenset(
+    {
+        "initialize",
+        "list_tools",
+        "call_tool",
+        "discover_card",
+        "send_task",
+        "get_task",
+        "cancel_task",
+        "lookup",
+    }
+)
+SERVICE_IDS = frozenset(
+    {
+        "svc-kp-api",
+        "svc-mcp-knowledge",
+        "svc-adk-reviewer",
+        "svc-langgraph-retail",
     }
 )
 
@@ -58,6 +86,10 @@ ERROR_CATEGORIES = frozenset(
         "stale_digest",
         "admission_rejected",
         "unknown",
+        "remote_unavailable",
+        "unsupported_tenant",
+        "replay",
+        "malformed",
     }
 )
 
@@ -82,6 +114,8 @@ _SENSITIVE_MARKERS = (
     "api_key",
     "-----begin",
     "ignore previous instructions",
+    "canary-secret-rebate-991",
+    "canary-token-do-not-log",
 )
 
 
@@ -108,6 +142,12 @@ def sanitize_attrs(attrs: dict[str, Any]) -> dict[str, Any]:
             raise TelemetryAttributeError(f"invalid tool_outcome: {value}")
         if key == "approval_status" and str(value) not in APPROVAL_STATUSES:
             raise TelemetryAttributeError(f"invalid approval_status: {value}")
+        if key == "protocol" and str(value) not in PROTOCOLS:
+            raise TelemetryAttributeError(f"invalid protocol: {value}")
+        if key == "operation" and str(value) not in OPERATIONS:
+            raise TelemetryAttributeError(f"invalid operation: {value}")
+        if key == "service_id" and str(value) not in SERVICE_IDS:
+            raise TelemetryAttributeError(f"invalid service_id: {value}")
         if isinstance(value, str):
             lowered = value.casefold()
             if any(marker in lowered for marker in _SENSITIVE_MARKERS):

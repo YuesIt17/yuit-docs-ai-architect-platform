@@ -29,6 +29,10 @@ dependencies = [
   "pyjwt[crypto]>=2.10,<3",
   "pyyaml>=6.0.0",
   "google-adk>=1.15,<3",
+  # Phase 8. Locked by uv.lock. MCP 2.3 speaks protocol 2026-07-28 (and 2025 initialize).
+  # a2a-sdk 1.4 implements A2A spec 1.0 JSON-RPC.
+  "mcp>=2.3,<3",
+  "a2a-sdk>=1.4,<2",
 ]
 
 [project.optional-dependencies]

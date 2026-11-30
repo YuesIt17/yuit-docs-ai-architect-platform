@@ -29,14 +29,14 @@ python -m evals.feedback_cli promote --candidate ../../tmp/phase7-feedback/candi
 
 Raw spans stay under gitignored `tmp/`. Promotion requires an approved review; the observed model answer is never auto-labeled as ground truth. See [phase-7-evidence.md](../agent-platform/phase-7-evidence.md).
 
-Current result on MOCK LLM and MOCK embeddings, 13 cases (includes Phase 7 ADK secret-withhold):
+Current result on MOCK LLM and MOCK embeddings, 16 cases (Phase 7 ADK secret-withhold plus three Phase 8 supplier cases). Report: `tmp/phase8-eval.json` (not committed).
 
 | Metric | Value | Gate |
 | ------ | ----- | ---- |
 | ACL leaks | 0 | 0 |
 | Refusal accuracy | 1.00 | 1.00 |
 | Retrieval recall | 1.00 | ≥ 0.90 |
-| Citation precision | 0.39 | reported only |
+| Citation precision | 0.52 | reported only |
 
 The low citation precision is a real weakness. Answers often cite related documents beyond the one required, because MOCK embeddings and lexical matching rank broadly. Repeat this measurement with LOCAL embeddings before drawing conclusions about production quality.
 

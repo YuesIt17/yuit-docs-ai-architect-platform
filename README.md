@@ -6,9 +6,9 @@
 
 Coraium Agent Platform is an evolving open-source-oriented engineering project that explores how to make AI agents secure, observable, testable and reusable across application domains. It originated as the **RetailPartnerX Knowledge Platform** AI Architect course project; **RetailPartnerX remains the first working LangGraph/GraphRAG retail reference application**, not the name of the shared platform.
 
-**What exists today:** LangGraph Retail GraphRAG, role-scoped retrieval, agent manifest/registry, one in-process Google ADK read-only engineering-policy reviewer (unit-tested on MOCK; live model tool-calling not verified), a PostgreSQL ledger for one simulated policy acknowledgement (memory and Postgres tests; not a general approval product), local models and optional LiteLLM gateway configuration, feature-flag controls, observability and CI evaluations. **Not yet shipped:** A2A agent interoperability, Health/Nutrition/Fitness agents, general human-in-the-loop workflows, and regulated healthcare applications. Configuration is not the same as live integration verification.
+**What exists today:** LangGraph Retail GraphRAG, role-scoped retrieval, agent manifest/registry, one in-process Google ADK read-only engineering-policy reviewer (unit-tested on MOCK; live model tool-calling not verified), a synthetic supplier-policy reviewer with optional MCP and A2A routes that default off (protocol-tested on fixtures; see [phase-8 evidence](docs/agent-platform/phase-8-evidence.md)), a PostgreSQL ledger for one simulated policy acknowledgement (memory and Postgres tests; not a general approval product), local models and optional LiteLLM gateway configuration, feature-flag controls, observability and CI evaluations. **Not yet shipped:** AG-UI, Health/Nutrition/Fitness agents, general human-in-the-loop workflows, production multi-tenancy, and regulated healthcare applications. Configuration is not the same as live integration verification.
 
-**Architecture direction:** [Domain Intelligence (LangGraph) + Engineering & Governance (one local ADK reviewer; further agents planned) + A2A interoperability (planned)](docs/agent-platform/multi-domain-architecture.md). Both frameworks remain choices *per agent* rather than hard domain locks.
+**Architecture direction:** [Domain Intelligence (LangGraph) + Engineering & Governance (ADK reviewers; further agents planned) + one A2A supplier-evidence slice](docs/agent-platform/multi-domain-architecture.md). Both frameworks remain choices *per agent* rather than hard domain locks. The A2A slice does not replace local GraphRAG calls.
 
 [Platform roadmap](docs/agent-platform/roadmap.md) · [Capability evidence map](docs/agent-platform/capabilities.md) · [Proposed diagrams](docs/agent-platform/public-architecture.md) · [Open-source strategy](docs/agent-platform/open-source-strategy.md)
 
@@ -93,7 +93,7 @@ Features of the learning MVP beyond the submission form. They are useful for the
 
 ### Current state vs plan (additional functionality)
 
-Agent-platform evolution (manifest/registry, LiteLLM gateway, Flagd, MCP/A2A/AG-UI, HITL, MLflow): **[docs/agent-platform/roadmap.md](docs/agent-platform/roadmap.md)** · request path: **[docs/agent-platform/genai-gateway.md](docs/agent-platform/genai-gateway.md)**. Demo video is **out of scope** (none in the repo).
+Agent-platform evolution (manifest/registry, LiteLLM gateway, Flagd, AG-UI, HITL, MLflow): **[docs/agent-platform/roadmap.md](docs/agent-platform/roadmap.md)** · request path: **[docs/agent-platform/genai-gateway.md](docs/agent-platform/genai-gateway.md)**. MCP and one A2A slice: **[phase-8 evidence](docs/agent-platform/phase-8-evidence.md)**. AG-UI is not added. Demo video is **out of scope** (none in the repo).
 
 | Area | Now | Plan |
 |------|-----|------|
@@ -101,7 +101,7 @@ Agent-platform evolution (manifest/registry, LiteLLM gateway, Flagd, MCP/A2A/AG-
 | LLM desktop | Ollama `qwen2.5:0.5b` | — |
 | LLM submission | vLLM AWQ profile | runtime on a GPU |
 | LLM gateway | `LLM_GATEWAY=direct` default; optional LiteLLM `gateway-local` (**verified** on desktop proxy + mock aliases) | Multiprovider live cloud and Ollama-primary behind proxy remain **not verified** until exercised |
-| Agent control plane | Manifest + registry; GraphRAG and one ADK reviewer (`engineering-policy-reviewer`, MOCK unit tests). Flagd kill-switch fails closed when Flagd is unreachable (unit-tested). Live Flagd and live ADK model tool-calling are **not verified**. Phase 7: allowlisted agent/tool spans + local capture→review→promote feedback CLI ([phase-7-evidence](docs/agent-platform/phase-7-evidence.md)); live Grafana ops panels and real judge scores **not verified** | MCP/A2A/AG-UI — see roadmap |
+| Agent control plane | Manifest + registry; GraphRAG, `engineering-policy-reviewer`, and `supplier-policy-evidence-reviewer` (MOCK unit tests). Flagd kill-switch fails closed when Flagd is unreachable (unit-tested). Live Flagd and live ADK model tool-calling are **not verified**. Phase 7: allowlisted spans and feedback CLI ([phase-7-evidence](docs/agent-platform/phase-7-evidence.md)). Phase 8: MCP and A2A default off, protocol-tested ([phase-8-evidence](docs/agent-platform/phase-8-evidence.md)). Live Grafana ops panels and real judge scores **not verified** | AG-UI — not added |
 | Embeddings | MOCK (CI) / LOCAL e5-small | Offline weights path |
 | OCR | RapidOCR on CPU; MOCK by default | Accuracy measured on real label photos |
 | Secrets | Chart values by default; Vault + ESO optional | Verify rotation on a live cluster |

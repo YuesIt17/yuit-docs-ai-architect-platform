@@ -50,3 +50,10 @@ AGENT_OUTCOMES = Counter(
     "Synchronous agent invoke outcomes",
     ["runtime", "outcome"],
 )
+# Labels are bounded enums. Task, run, and user ids must not be added here.
+INTEROP_LATENCY = Histogram(
+    "interop_operation_duration_ms",
+    "Interop protocol operation latency in milliseconds",
+    ["protocol", "operation", "outcome"],
+    buckets=_MS_BUCKETS,
+)

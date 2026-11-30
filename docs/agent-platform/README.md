@@ -1,6 +1,6 @@
 # Coraium Agent Platform — documentation
 
-Architecture, control-plane, engineering standards, public diagrams and launch planning. **RetailPartnerX** is the working LangGraph retail example. One read-only Google ADK reviewer is unit-tested; A2A and further domains are proposed.
+Architecture, control-plane, engineering standards, public diagrams and launch planning. **RetailPartnerX** is the working LangGraph retail example. One read-only Google ADK engineering reviewer is unit-tested. Phase 8 adds a synthetic supplier-policy reviewer, a Streamable HTTP MCP lookup, and one A2A 1.0 JSON-RPC delegation between separate processes (MOCK model; live tool-calling not verified). Further domains remain proposed.
 
 | Doc | Purpose |
 | --- | ------- |
@@ -21,6 +21,8 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [phase-4-evidence.md](phase-4-evidence.md) | Phase 4 unit, eval, and Compose smoke record |
 | [phase-6-evidence.md](phase-6-evidence.md) | Phase 6 ledger tests and the 2026-11-29 Docker run |
 | [phase-7-evidence.md](phase-7-evidence.md) | Phase 7 telemetry, feedback loop, eval regression, ops evidence |
+| [phase-8-evidence.md](phase-8-evidence.md) | Phase 8 MCP, separate processes, A2A, and eval evidence |
+| [interop-runbook.md](interop-runbook.md) | Start, roll back, and measure the MCP and A2A processes |
 | [operational-visibility.md](operational-visibility.md) | Agent SLI definitions and dashboard notes |
 | [ops-runbook.md](ops-runbook.md) | Gateway outage, denied approval, stuck lease |
 | [audit-design.md](audit-design.md) | Durable/tamper-evident audit design (not a certification) |
@@ -28,4 +30,4 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [genai-gateway.md](genai-gateway.md) | LiteLLM gateway profiles and request path |
 | [feature-flags.md](feature-flags.md) | Flagd / kill-switch |
 
-ADRs: [ADR-011](../../architecture/adr/ADR-011-agent-manifest-registry.md) · [ADR-012](../../architecture/adr/ADR-012-genai-gateway.md) · [ADR-013](../../architecture/adr/ADR-013-feature-flags.md) · [ADR-014](../../architecture/adr/ADR-014-adk-runtime.md) · [ADR-015](../../architecture/adr/ADR-015-durable-agent-runs-and-approval.md)
+ADRs: [ADR-011](../../architecture/adr/ADR-011-agent-manifest-registry.md) · [ADR-012](../../architecture/adr/ADR-012-genai-gateway.md) · [ADR-013](../../architecture/adr/ADR-013-feature-flags.md) · [ADR-014](../../architecture/adr/ADR-014-adk-runtime.md) · [ADR-015](../../architecture/adr/ADR-015-durable-agent-runs-and-approval.md) · [ADR-016](../../architecture/adr/ADR-016-mcp-a2a-interoperability.md)

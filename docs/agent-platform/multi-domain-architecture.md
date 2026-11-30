@@ -1,7 +1,7 @@
 # Coraium Agent Platform — Multi-Domain Architecture: Domain Intelligence + Engineering & Governance
 
 > **Status: proposed architecture / roadmap, not a claim of deployed capabilities.**
-> Current working references: RetailPartnerX GraphRAG on LangGraph, and one in-process Google ADK read-only reviewer. Cross-runtime A2A, healthcare-specific modules, and most cross-domain workflows are **planned**. The platform brand is **Coraium Agent Platform**; keep **RetailPartnerX** as the existing working retail reference and do not rename internal APIs or data models without a separate migration decision.
+> Current working references: RetailPartnerX GraphRAG on LangGraph, one in-process Google ADK engineering reviewer, and a Phase 8 supplier-policy slice (MCP Streamable HTTP and one A2A 1.0 JSON-RPC task, MOCK model, synthetic fixtures). Healthcare-specific modules and most cross-domain workflows are **planned**. The platform brand is **Coraium Agent Platform**; keep **RetailPartnerX** as the existing working retail reference and do not rename internal APIs or data models without a separate migration decision.
 
 ## Product direction and boundaries
 
@@ -16,8 +16,8 @@ Two possible product surfaces may reuse the same core:
 | Track | Preferred initial runtime | Example agents / capabilities | Current state |
 | --- | --- | --- | --- |
 | **Domain Intelligence** | **LangGraph** | Retail GraphRAG; Health Evidence Workflows; Nutrition Assistant; Fitness Planner | Only Retail GraphRAG exists. Others planned |
-| **Engineering & Governance** | **Google ADK** | DevSecOps Reviewer; Compliance Pipelines; Approval Workflows; Policy Research Agent | One read-only reviewer is unit-tested. Other agents and live model tool-calling are not verified |
-| **Cross-track interoperability** | **A2A** between independently deployed agents | Approved task delegation, discovery, status/artifacts and structured evidence | Planned; A2A is not currently implemented |
+| **Engineering & Governance** | **Google ADK** | DevSecOps Reviewer; Compliance Pipelines; Approval Workflows; Policy Research Agent | Engineering reviewer and supplier-policy reviewer are unit-tested on MOCK. Live model tool-calling is not verified |
+| **Cross-track interoperability** | **A2A** between independently deployed agents | Approved task delegation, discovery, status/artifacts and structured evidence | One supplier-evidence task is protocol-tested. It does not cover the other domain workflows |
 
 These are **organizational defaults** based on the first useful reference use cases, not intrinsic capabilities or benchmarks of either framework. Both LangGraph and Google ADK support tools, workflow control and agent coordination. Choose a runtime **per registered agent** based on tested requirements, state model, recovery, team ownership and operational constraints. Do not imply ADK is always faster or LangGraph always more secure.
 

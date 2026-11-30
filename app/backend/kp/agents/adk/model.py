@@ -19,9 +19,14 @@ _SYNTHETIC_USER = (
 )
 
 
-def build_gateway_model(llm: LLMClient, alias: str) -> BaseLlm:
+def build_gateway_model(llm: LLMClient, alias: str, tool_name: str = LOOKUP_TOOL) -> BaseLlm:
     """Per-request model. Tests may replace this function with a scripted model."""
-    return GatewayLlm(model="kp-gateway", alias=alias or "chat-default", llm_client=llm)
+    return GatewayLlm(
+        model="kp-gateway",
+        alias=alias or "chat-default",
+        llm_client=llm,
+        tool_name=tool_name,
+    )
 
 
 class GatewayLlm(BaseLlm):
@@ -30,6 +35,7 @@ class GatewayLlm(BaseLlm):
     model: str = "kp-gateway"
     alias: str = "chat-default"
     llm_client: Any = None
+    tool_name: str = LOOKUP_TOOL
     tokens_in: int = 0
     tokens_out: int = 0
     last_text: str = ""
@@ -41,8 +47,8 @@ class GatewayLlm(BaseLlm):
             raise RuntimeError("ADK reviewer streaming is not supported")
         contents = list(llm_request.contents or [])
         question, start = _latest_question(contents)
-        if not _lookup_after(contents, start):
-            yield _function_call(LOOKUP_TOOL, {"query": question[:500]})
+        if not _lookup_after(contents, start, self.tool_name):
+            yield _function_call(self.tool_name, {"query": question[:500]})
             return
         client: LLMClient | None = self.llm_client
         if client is None:
@@ -87,11 +93,11 @@ def _latest_question(contents: list[Any]) -> tuple[str, int]:
     return question, start
 
 
-def _lookup_after(contents: list[Any], start: int) -> bool:
+def _lookup_after(contents: list[Any], start: int, tool_name: str = LOOKUP_TOOL) -> bool:
     for content in contents[start:]:
         for part in content.parts or []:
             response = getattr(part, "function_response", None)
-            if response is not None and getattr(response, "name", None) == LOOKUP_TOOL:
+            if response is not None and getattr(response, "name", None) == tool_name:
                 return True
     return False
 

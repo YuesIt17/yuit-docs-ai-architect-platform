@@ -1,0 +1,60 @@
+# Read-only supplier-policy reviewer. Local LangGraph evidence by default.
+# A2A delegation is off unless A2A_DELEGATION_ENABLED is set on the process.
+apiVersion: kp.retailpartnerx/v1
+kind: Agent
+metadata:
+  id: supplier-policy-evidence-reviewer
+  version: "1.0.0"
+  display_name: Supplier Policy Evidence Reviewer
+  description: >
+    Reviews a supplier integration against fictional supplier-policy excerpts.
+    Evidence comes from a LangGraph lookup in this process, or from one A2A
+    task when that route is enabled. This manifest does not change the shared
+    chat response schema.
+  labels:
+    tier: reference
+    domain: supplier-policy
+spec:
+  runtime: adk
+  entrypoint: kp.agents.adk.supplier:SupplierPolicyEvidenceReviewer
+  enabled: true
+  skills:
+    - id: supplier-evidence-review
+      description: Cite the supplier-policy clauses visible to the caller
+  tools:
+    - id: delegate_supplier_evidence
+      kind: builtin
+      description: Read fictional supplier-policy excerpts allowed for the caller
+  memory:
+    kind: none
+    backend: memory
+  model:
+    provider_ref: settings
+    alias: chat-default
+    prompt_version_ref: settings
+  guardrails:
+    input: true
+    output: true
+    acl: role_based
+  sandbox:
+    network: deny_egress_except_llm_store
+    tool_allowlist:
+      - delegate_supplier_evidence
+    timeout_seconds: 60
+  security:
+    required_roles:
+      - category_manager
+      - compliance_officer
+    classifications:
+      - public
+      - internal
+      - secret
+  triggers:
+    - type: api
+      enabled: true
+      path: /v1/agents/supplier-policy-evidence-reviewer/invoke
+    - type: a2a
+      enabled: false
+      note: This agent is an A2A client when the process flag is on. It is not an A2A server.
+    - type: schedule
+      enabled: false

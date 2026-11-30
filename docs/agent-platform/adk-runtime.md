@@ -19,8 +19,9 @@ The ADK model is a local adapter over [`LLMClient`](../../app/backend/kp/infrast
 - The semantic cache is not used for this agent.
 - Live LiteLLM, Ollama, and Flagd were not exercised for this agent. See [phase-4-evidence.md](./phase-4-evidence.md).
 
-After this change, from `app/backend` on Python 3.14.6: `ruff check .` passed, `pytest -q` reported 197 passed and 6 skipped, and `python -m evals.run_eval` reported `failures: []` with `acl_leaks` 0 on MOCK.
-- A2A is still disabled on the manifest.
+The first ADK change recorded, on Python 3.14.6: `ruff check .` passed, `pytest -q` reported 197 passed and 6 skipped, and `python -m evals.run_eval` reported `failures: []` with `acl_leaks` 0 on MOCK. Later counts are in [phase-7-evidence.md](./phase-7-evidence.md) and [phase-8-evidence.md](./phase-8-evidence.md).
+- The engineering reviewer manifest does not enable MCP. Set `MCP_KNOWLEDGE_ENABLED` only when `svc-mcp-knowledge` is running. A failed remote call does not fall back to the local corpus.
+- `supplier-policy-evidence-reviewer` is a second closed ADK binding. Its default tool runs an in-process fixture graph. A2A is off until `A2A_DELEGATION_ENABLED` is set. See [interop-runbook.md](./interop-runbook.md) and [ADR-016](../../architecture/adr/ADR-016-mcp-a2a-interoperability.md).
 
 ## Try it
 

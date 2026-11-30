@@ -41,6 +41,10 @@ Repeatable laptop measurements. Record **actual** values only. Use **N/A** for u
 - Local only: configure max tokens on the client; observe truncation/degraded behavior.
 - Provider quota simulation without a real provider = document as simulated.
 
+## Phase 8 local versus MCP
+
+`python -m scripts.interop_bench` times one engineering-fixture lookup in process and the same lookup over Streamable HTTP. Record the printed sample count, p50, p95, and failures. It does not start a model. See [phase-8-evidence.md](./phase-8-evidence.md).
+
 ## Phase 7 snapshot (this change)
 
 | Metric | Result | Notes |

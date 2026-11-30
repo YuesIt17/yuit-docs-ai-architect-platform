@@ -1,0 +1,10 @@
+{
+  "doc_id": "sup-pol-001",
+  "chunk_id": "sup-pol-001#rule",
+  "title": "Supplier insurance",
+  "classification": "public",
+  "allowed_roles": ["guest", "store_associate", "category_manager", "compliance_officer"],
+  "keywords": ["insurance", "certificate"],
+  "rule": "A supplier must provide a certificate of insurance before onboarding.",
+  "text": "A supplier must provide a certificate of insurance before onboarding. This excerpt is fictional supplier policy."
+}

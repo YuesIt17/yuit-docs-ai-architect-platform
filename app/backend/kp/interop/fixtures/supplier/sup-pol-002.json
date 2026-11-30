@@ -1,0 +1,10 @@
+{
+  "doc_id": "sup-pol-002",
+  "chunk_id": "sup-pol-002#rule",
+  "title": "Supplier payment terms",
+  "classification": "internal",
+  "allowed_roles": ["category_manager", "compliance_officer"],
+  "keywords": ["payment", "price", "terms"],
+  "rule": "Supplier payment terms are net 30. A specification must not grant a unilateral price change.",
+  "text": "Supplier payment terms are net 30. A specification must not grant a unilateral price change. This excerpt is fictional."
+}
