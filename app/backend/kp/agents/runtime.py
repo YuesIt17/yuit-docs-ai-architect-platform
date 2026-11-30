@@ -13,6 +13,7 @@ from kp.agents.manifest import AgentManifest
 from kp.agents.registry import (
     APPROVED_ADK_ENTRYPOINT,
     APPROVED_LANGGRAPH_ENTRYPOINT,
+    APPROVED_SUPPLIER_ENTRYPOINT,
     AgentPolicyDeniedError,
     AgentRuntimeUnsupportedError,
 )
@@ -86,11 +87,16 @@ class AdkRuntime:
         self._sessions: Any = None
 
     async def invoke(self, turn: RuntimeTurn) -> dict[str, Any]:
-        if turn.manifest.spec.entrypoint != APPROVED_ADK_ENTRYPOINT:
-            raise AgentPolicyDeniedError(turn.manifest.metadata.id, "unapproved_entrypoint")
-        from kp.agents.adk.reviewer import run_review
+        if turn.manifest.spec.entrypoint == APPROVED_ADK_ENTRYPOINT:
+            from kp.agents.adk.reviewer import run_review
 
-        state = await run_review(turn, sessions=self._session_service())
+            state = await run_review(turn, sessions=self._session_service())
+        elif turn.manifest.spec.entrypoint == APPROVED_SUPPLIER_ENTRYPOINT:
+            from kp.agents.adk.supplier import run_supplier_review
+
+            state = await run_supplier_review(turn, sessions=self._session_service())
+        else:
+            raise AgentPolicyDeniedError(turn.manifest.metadata.id, "unapproved_entrypoint")
         state["runtime"] = self.runtime
         return state
 

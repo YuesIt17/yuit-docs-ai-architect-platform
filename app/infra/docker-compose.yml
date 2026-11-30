@@ -192,3 +192,60 @@ services:
       - --uri
       - file:/etc/flagd/flags.json
     networks: [control]
+
+  # Optional Phase 8 processes. Not part of the default stack and not a Helm release.
+  # Set INTEROP_SIGNING_KEY in the shell (16+ characters, not a canary). Do not commit it.
+  # Host-side protocol tests use 127.0.0.1 process commands in the interop runbook.
+  mcp-knowledge:
+    profiles: ["interop"]
+    build:
+      context: ../..
+      dockerfile: app/backend/Dockerfile
+    command: ["python", "-m", "kp.interop.mcp_server", "--host", "0.0.0.0", "--port", "8091"]
+    environment:
+      INTEROP_SIGNING_KEY: ${INTEROP_SIGNING_KEY}
+      INTEROP_MCP_HOSTS: "127.0.0.1:*,localhost:*,mcp-knowledge:*"
+      OTEL_SDK_DISABLED: "true"
+    ports:
+      - "8091:8091"
+    networks: [control]
+
+  langgraph-retail:
+    profiles: ["interop"]
+    build:
+      context: ../..
+      dockerfile: app/backend/Dockerfile
+    command:
+      - python
+      - -m
+      - kp.interop.a2a_server
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8092"
+      - --public-url
+      - http://langgraph-retail:8092
+    environment:
+      INTEROP_SIGNING_KEY: ${INTEROP_SIGNING_KEY}
+      OTEL_SDK_DISABLED: "true"
+    ports:
+      - "8092:8092"
+    networks: [control]
+
+  adk-reviewer:
+    profiles: ["interop"]
+    build:
+      context: ../..
+      dockerfile: app/backend/Dockerfile
+    command: ["python", "-m", "kp.interop.adk_service", "--host", "0.0.0.0", "--port", "8093"]
+    environment:
+      INTEROP_SIGNING_KEY: ${INTEROP_SIGNING_KEY}
+      OTEL_SERVICE_NAME: kp-adk-reviewer
+      A2A_DELEGATION_ENABLED: "true"
+      A2A_RETAIL_URL: http://langgraph-retail:8092
+      OTEL_SDK_DISABLED: "true"
+    ports:
+      - "8093:8093"
+    depends_on:
+      - langgraph-retail
+    networks: [control]

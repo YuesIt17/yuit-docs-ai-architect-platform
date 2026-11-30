@@ -10,7 +10,7 @@ This is the **capability inventory** for Coraium Agent Platform. RetailPartnerX 
 | --- | --- | --- | --- |
 | Registry and admission | AgentManifest, in-process registry, API, role checks. GraphRAG invoke admits only `kp.agent.graph:KnowledgeAgent` and builtin `graph_retrieve` / `vector_retrieve` (unit-tested) | Sandbox network and process isolation remain declarative. Durable/replicated registry only if needed | P0 |
 | Orchestrator choice | LangGraph GraphRAG plus one in-process Google ADK reviewer (`engineering-policy-reviewer`), unit-tested on MOCK. Live model tool-calling is not verified | No checkpoint portability. ADK streaming, cancel, and resume are not implemented | P1 |
-| Agent tools and interoperability | Retrieval nodes, declarative tool schema, SSE. ADK reviewer executes only `lookup_engineering_policy` | MCP for one read-only tool; A2A/AG-UI when justified | P0/P2 |
+| Agent tools and interoperability | Retrieval nodes, declarative tool schema, SSE. Engineering reviewer tool `lookup_engineering_policy` (optional MCP, default off). Supplier reviewer tool `delegate_supplier_evidence` (optional A2A, default off). Protocol tests on MOCK. AG-UI not added | Live model tool-calling still not verified. Helm for these processes not verified | P0/P2 |
 | Model gateway | Direct client and LiteLLM profiles, aliases, attribution. Desktop proxy + mock aliases verified. Request-scoped alias and ungrounded outage/mock answers are unit-tested | Live Ollama-primary smoke, measured usage/budget, and a recorded egress check | P0 |
 | Progressive rollout | Flagd/in-memory evaluator, kill-switch at admission. OFREP timeout or error fails closed for new runs (unit-tested). The client uses Flagd's bulk OFREP route | Live API admission after that client change was not re-checked in Compose. No safe mid-run cancellation | P0 |
 | Durable execution | PostgreSQL ledger `agent_platform` and a lease worker for one simulated acknowledgement. Memory tests and `TEST_POSTGRES_DSN` integration passed on 2026-11-29. Default backend remains memory | Compose restart drill did not finish in that run. No Temporal. Chat audit is still in memory | P1 |
@@ -23,13 +23,13 @@ This is the **capability inventory** for Coraium Agent Platform. RetailPartnerX 
 
 ## Multi-domain expansion (proposals, not shipped)
 
-Source of truth for the intended split and sequence: [multi-domain architecture](./multi-domain-architecture.md). Preferred default: **LangGraph / Domain Intelligence** and **Google ADK / Engineering & Governance**, with per-agent runtime choice rather than a domain-enforced framework lock. **A2A cross-runtime collaboration is planned**, not currently supported. Registry manifests, tools and checkpoints do not by themselves prove A2A interoperability.
+Source of truth for the intended split and sequence: [multi-domain architecture](./multi-domain-architecture.md). Preferred default: **LangGraph / Domain Intelligence** and **Google ADK / Engineering & Governance**, with per-agent runtime choice rather than a domain-enforced framework lock. One A2A 1.0 JSON-RPC supplier-evidence task is protocol-tested between separate processes on synthetic fixtures and a MOCK model. That does not make the rest of the domain map supported. Registry manifests alone are not protocol proof. See [phase-8-evidence.md](./phase-8-evidence.md).
 
 | Capability / domain | Existing foundation | Next evidence / safeguard | Priority |
 | --- | --- | --- | --- |
-| Retail GraphRAG (LangGraph) | Existing retail knowledge workflow, ACL-aware retrieval | Preserve behavior; expose a scoped A2A evidence-lookup endpoint only when the cross-system use case is ready | P0/P2 |
-| Google ADK Policy/DevSecOps track | One read-only reviewer, synthetic policy fixtures, server-side tool denial. Unit-tested on MOCK. Live model tool-calling not verified | Separate service, live LiteLLM tool-calling, and any write or approval action | P1 |
-| LangGraph ↔ ADK over A2A | No verified A2A endpoint or protocol exchange | Agent Cards, identity-scoped task delegation, status/results/artifacts, timeouts, denial and trace tests | P2 |
+| Retail GraphRAG (LangGraph) | Existing retail knowledge workflow, ACL-aware retrieval. Unchanged by Phase 8 | The supplier evidence graph is a separate fixture lookup, not this Neo4j graph | P0/P2 |
+| Google ADK Policy/DevSecOps track | Engineering reviewer plus `supplier-policy-evidence-reviewer`, synthetic fixtures, server-side tool denial. Unit-tested on MOCK. An optional ADK process exists. Live model tool-calling not verified | Live LiteLLM tool-calling, and any write or approval action | P1 |
+| LangGraph ↔ ADK over A2A | A2A 1.0 JSON-RPC card, task, artifact, denial, timeout, and cancel tests between two processes. Default off | Live model delegation, Helm, and full tenant isolation remain unverified | P2 |
 | LangGraph Nutrition and Fitness | General retrieval/agent foundations | Synthetic-data end-to-end Food → Nutrition → Fitness with grounded ingredient evidence and safe uncertainty | P2 |
 | LangGraph Health Evidence | General GraphRAG/security foundations only | Educational evidence lookup, citations, safety evals, no diagnosis/treatment | P2 |
 | Healthcare regulated-data readiness | Closed default, ACL, optional Keycloak/Vault | Separate patient/tenant/purpose/consent boundaries, retention/deletion, legal/privacy/clinical risk gate; FHIR only if needed | Later |
@@ -48,7 +48,7 @@ This track is an independent **future reference application**, not a replacement
 | Structured specification reviewer | Future ADK second runtime; no proven agent yet | Bounded read-only agent with schema-valid outputs, uncertainty, negative access tests and recorded runtime trace | P1 |
 | AutoReview / deterministic checks | Existing CI/evaluation foundations | Synthetic rule cases, failure reports, false-positive review and trace-to-eval regression evidence | P1 |
 | Human-approved patch proposal | Simulated acknowledgement ledger only (`record_demo_policy_acknowledgement`). Approval is bound to actor, digest, and version. Isolated patch generation is not implemented | Restricted fixture workspace, no automatic push/deployment | P1 / later |
-| Read-only engineering adapters | MCP and cross-system A2A are planned, not verified | One synthetic MCP tool first; A2A only for an independently deployed agent task with real protocol/auth tests | P2 |
+| Read-only engineering adapters | MCP Streamable HTTP `lookup_knowledge` and one A2A supplier-evidence task, both default off, protocol-tested on fixtures | Live model tool selection and a Compose/Helm start of this profile are not the recorded proof | P2 |
 | Engineering run evidence | OTel/LGTM and mock/deterministic evaluations | Exact commands, versioned fixtures, sanitized traces, negative cases, measured latency/tokens and explicit limitations | P1 |
 
 **Evidence fidelity:** project-wide `planned / implemented / verified / optional` statuses remain in force. The evidence ledger adds granular stages; `MOCK_TESTED` never implies a live model/gateway test or production readiness. No employer-specific source material belongs in the public reference.

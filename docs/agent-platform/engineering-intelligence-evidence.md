@@ -48,8 +48,8 @@ The project-wide capability map uses **`planned`, `implemented`, `verified`, and
 | Human review | Compliance officer approves a simulated acknowledgement bound to digest and version. Self-approval and stale digest are denied in memory tests | Expired, changed, and replayed approvals do not insert a side effect | Phase 6 ledger. Isolated patch review is still planned |
 | Isolated patch proposal | Not implemented | Path traversal and workspace isolation are not tested | Still planned. The acknowledgement ledger is not a patch workspace |
 | Worker recovery | Postgres integration redelivered a crashed attempt and kept one side-effect row | A second worker lost the lease fence and did not insert twice | Phase 6. The 2026-11-29 Compose restart drill did not finish |
-| Tool interoperability | One authorized read-only MCP source | Scope denial, timeout, malformed content, injected tool response | Phase 8 |
-| Cross-system agent call | Actual separate runtime and A2A task/Agent Card | Cross-tenant access denial and failed task propagation | Phases 5 and 8 |
+| Tool interoperability | MCP Streamable HTTP `lookup_knowledge`, default off | Denied role, forged token, replay, closed port, injection fixture returns the rule not the injected sentence | Phase 8 protocol tests. See [phase-8-evidence.md](./phase-8-evidence.md) |
+| Cross-system agent call | Separate ADK and LangGraph processes, A2A card and task | Unsupported tenant context is denied. Full cross-tenant isolation is NOT_VERIFIED | Phase 8. MOCK model, not live tool choice |
 | Review feedback loop | Redacted trace becomes regression case | Secret/PII never exported to public fixtures | Phase 7 MOCK demo: `evals.feedback_cli` + ADK golden case (see [phase-7-evidence.md](./phase-7-evidence.md)); Engineering Intelligence AutoReview still planned |
 | Concurrency and resilience | Recorded load, p50/p95, saturation and recovery | Backpressure, rate limit and kill switch behavior tested | Later |
 

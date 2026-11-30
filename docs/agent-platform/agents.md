@@ -10,6 +10,7 @@ ADR: [ADR-011](../../architecture/adr/ADR-011-agent-manifest-registry.md) · [AD
 | -------- | ------- | ---------- |
 | `graphrag-chat` | LangGraph | `POST /v1/chat` or `POST /v1/agents/graphrag-chat/invoke` |
 | `engineering-policy-reviewer` | Google ADK | `POST /v1/agents/engineering-policy-reviewer/invoke`. Read-only. See [adk-runtime.md](./adk-runtime.md) |
+| `supplier-policy-evidence-reviewer` | Google ADK | `POST /v1/agents/supplier-policy-evidence-reviewer/invoke`. Synthetic supplier fixtures. Local graph by default; A2A only when enabled. See [interop-runbook.md](./interop-runbook.md) |
 | `label-assistant` | stub | Discover via registry; call `POST /v1/vision/label` (invoke endpoint returns 501) |
 
 Manifests live in [`app/backend/agents/`](../../app/backend/agents/).

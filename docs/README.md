@@ -5,7 +5,7 @@ Docs are grouped by topic. Start here, then open the folder that matches what yo
 | Folder | What it covers |
 | ------ | -------------- |
 | [getting-started/](getting-started/) | Bring-up (`SETUP`), glossary, executive summary |
-| [agent-platform/](agent-platform/) | Manifest/registry, LiteLLM gateway, Flagd, ADK reviewer, Phase 7 feedback/ops, roadmap |
+| [agent-platform/](agent-platform/) | Manifest/registry, LiteLLM gateway, Flagd, ADK reviewer, Phase 7 feedback/ops, Phase 8 MCP/A2A, roadmap |
 | [quality/](quality/) | Eval gate, load report, capacity planning, model card |
 | [infra/](infra/) | SRE, sec-ops, K8s, Compose, serving, diagrams, secrets |
 | [load-testing/](load-testing/) | Load smoke captures, traces, run manifests |

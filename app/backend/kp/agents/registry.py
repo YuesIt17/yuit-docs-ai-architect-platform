@@ -72,11 +72,24 @@ class AgentPolicyDeniedError(AgentRegistryError):
 # Entrypoint strings are compared, never imported. User-supplied module paths are rejected.
 APPROVED_LANGGRAPH_ENTRYPOINT = "kp.agent.graph:KnowledgeAgent"
 APPROVED_ADK_ENTRYPOINT = "kp.agents.adk.reviewer:EngineeringPolicyReviewer"
-APPROVED_ENTRYPOINTS = frozenset({APPROVED_LANGGRAPH_ENTRYPOINT, APPROVED_ADK_ENTRYPOINT})
+APPROVED_SUPPLIER_ENTRYPOINT = "kp.agents.adk.supplier:SupplierPolicyEvidenceReviewer"
+APPROVED_ENTRYPOINTS = frozenset(
+    {
+        APPROVED_LANGGRAPH_ENTRYPOINT,
+        APPROVED_ADK_ENTRYPOINT,
+        APPROVED_SUPPLIER_ENTRYPOINT,
+    }
+)
 # Tools the fixed GraphRAG graph actually executes. Anything else is denied.
 APPROVED_LANGGRAPH_TOOLS = frozenset({"graph_retrieve", "vector_retrieve"})
-# The only tool the ADK reviewer is allowed to execute.
+# The only tool the engineering-policy reviewer is allowed to execute.
 APPROVED_ADK_TOOLS = frozenset({"lookup_engineering_policy"})
+# The only tool the supplier-policy reviewer is allowed to execute.
+APPROVED_SUPPLIER_TOOLS = frozenset({"delegate_supplier_evidence"})
+APPROVED_ADK_BINDINGS = {
+    APPROVED_ADK_ENTRYPOINT: APPROVED_ADK_TOOLS,
+    APPROVED_SUPPLIER_ENTRYPOINT: APPROVED_SUPPLIER_TOOLS,
+}
 # LiteLLM aliases shipped in the local gateway config and Flagd definitions.
 APPROVED_GATEWAY_ALIASES = frozenset({"chat-default", "chat-mock"})
 
@@ -214,16 +227,13 @@ class AgentRegistry:
 
     @staticmethod
     def _admit_adk(agent_id: str, manifest: AgentManifest) -> None:
-        if manifest.spec.entrypoint != APPROVED_ADK_ENTRYPOINT:
+        expected = APPROVED_ADK_BINDINGS.get(manifest.spec.entrypoint)
+        if expected is None:
             raise AgentPolicyDeniedError(agent_id, "unapproved_entrypoint")
         tool_ids = {tool.id for tool in manifest.spec.tools}
         tool_kinds = {tool.kind for tool in manifest.spec.tools}
         sandbox_ids = set(manifest.spec.sandbox.tool_allowlist)
-        if (
-            tool_ids != APPROVED_ADK_TOOLS
-            or tool_kinds != {"builtin"}
-            or sandbox_ids != APPROVED_ADK_TOOLS
-        ):
+        if tool_ids != expected or tool_kinds != {"builtin"} or sandbox_ids != expected:
             raise AgentPolicyDeniedError(agent_id, "disallowed_tool")
 
     def resolve(self, agent_id: str, settings: Settings, llm: LLMClient) -> ResolvedAgent:

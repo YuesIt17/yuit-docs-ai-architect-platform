@@ -1,6 +1,7 @@
 """Runtime settings (env / .env) for the Knowledge Platform API."""
 
 from functools import lru_cache
+from urllib.parse import urlsplit
 
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -128,6 +129,20 @@ class Settings(BaseSettings):
     agent_run_poll_seconds: float = 0.5
     agent_run_gateway_probe: bool = False
 
+    # Phase 8 remote routes. Both default off so local execution is unchanged.
+    mcp_knowledge_enabled: bool = False
+    mcp_knowledge_url: str = ""
+    a2a_delegation_enabled: bool = False
+    a2a_retail_url: str = ""
+    # Demo HMAC key for interop tokens. Empty unless a remote route is enabled.
+    interop_signing_key: str = ""
+    interop_token_ttl_seconds: int = 60
+    mcp_tool_timeout_seconds: float = 5.0
+    a2a_task_timeout_seconds: float = 8.0
+    interop_allowed_hosts: str = "127.0.0.1,localhost,mcp-knowledge,langgraph-retail,adk-reviewer"
+    # Test and measurement hook. Zero in normal runs. Does not change authorization.
+    interop_inject_latency_ms: int = 0
+
     @property
     def oidc_algorithm_list(self) -> list[str]:
         return [a.strip() for a in self.oidc_algorithms.split(",") if a.strip()]
@@ -151,6 +166,35 @@ class Settings(BaseSettings):
         if not algorithms or not set(algorithms) <= _ALLOWED_OIDC_ALGORITHMS:
             raise ValueError(f"OIDC_ALGORITHMS must be a subset of {sorted(_ALLOWED_OIDC_ALGORITHMS)}")
         return self
+
+    @model_validator(mode="after")
+    def _interop_remote_is_closed(self) -> "Settings":
+        if self.interop_inject_latency_ms < 0 or self.interop_inject_latency_ms > 30_000:
+            raise ValueError("INTEROP_INJECT_LATENCY_MS must be between 0 and 30000")
+        if self.interop_token_ttl_seconds < 5 or self.interop_token_ttl_seconds > 300:
+            raise ValueError("INTEROP_TOKEN_TTL_SECONDS must be between 5 and 300")
+        if self.mcp_knowledge_enabled:
+            _require_interop_target(self, self.mcp_knowledge_url, "MCP_KNOWLEDGE_URL")
+        if self.a2a_delegation_enabled:
+            _require_interop_target(self, self.a2a_retail_url, "A2A_RETAIL_URL")
+        return self
+
+
+def _require_interop_target(settings: Settings, url: str, name: str) -> None:
+    """Remote interop fails closed unless the key and host are explicitly configured."""
+    if len(settings.interop_signing_key) < 16:
+        raise ValueError("INTEROP_SIGNING_KEY must be at least 16 characters when a remote interop route is enabled")
+    lowered = settings.interop_signing_key.casefold()
+    if "canary-token-do-not-log" in lowered or lowered.startswith("sk-"):
+        raise ValueError("INTEROP_SIGNING_KEY uses a reserved marker")
+    parts = urlsplit(url)
+    if parts.scheme not in {"http", "https"} or not parts.hostname:
+        raise ValueError(f"{name} must be an http(s) URL")
+    if parts.username or parts.password:
+        raise ValueError(f"{name} must not carry credentials")
+    allowed = {item.strip() for item in settings.interop_allowed_hosts.split(",") if item.strip()}
+    if parts.hostname not in allowed:
+        raise ValueError(f"{name} host is not in INTEROP_ALLOWED_HOSTS")
 
 
 @lru_cache

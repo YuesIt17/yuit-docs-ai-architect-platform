@@ -38,8 +38,14 @@ def build_policy_tool(
             agent_id=_ADK_AGENT_ID,
             tool_name=LOOKUP_TOOL,
             role=principal.role,
+            protocol="mcp" if _mcp_enabled() else "local",
+            operation="call_tool" if _mcp_enabled() else "lookup",
         ) as tool_span:
-            documents, withheld = search_policy(query, principal)
+            if _mcp_enabled():
+                documents, withheld, outcome = _lookup_via_mcp(principal, query)
+            else:
+                documents, withheld = search_policy(query, principal)
+                outcome = "withheld" if withheld and not documents else "success"
             stats["withheld"] = stats.get("withheld", 0) + withheld
             payload_docs = []
             for document in documents:
@@ -53,12 +59,11 @@ def build_policy_tool(
                 }
                 payload_docs.append(item)
                 evidence.append(item)
-            outcome = "withheld" if withheld and not payload_docs else "success"
-            tool_span.set(tool_outcome=outcome)
+            tool_span.set(tool_outcome=outcome if outcome in {"success", "denied", "error", "withheld"} else "error")
             metrics.TOOL_OUTCOMES.labels(
                 agent_id=_ADK_AGENT_ID,
                 tool_name=LOOKUP_TOOL,
-                outcome=outcome,
+                outcome=outcome if outcome in {"success", "denied", "error", "withheld"} else "error",
             ).inc()
             return {
                 "untrusted": True,
@@ -70,7 +75,11 @@ def build_policy_tool(
     return lookup_engineering_policy
 
 
-def deny_unlisted_tool(allowlist: frozenset[str], denied: list[str]) -> Callable[..., dict[str, str] | None]:
+def deny_unlisted_tool(
+    allowlist: frozenset[str],
+    denied: list[str],
+    agent_id: str = _ADK_AGENT_ID,
+) -> Callable[..., dict[str, str] | None]:
     """ADK before_tool_callback. A returned dict skips the tool body."""
 
     def before_tool(tool: Any, args: dict[str, Any], tool_context: Any) -> dict[str, str] | None:
@@ -82,14 +91,14 @@ def deny_unlisted_tool(allowlist: frozenset[str], denied: list[str]) -> Callable
         safe_name = name[:64] or "unknown"
         with span(
             "tool",
-            agent_id=_ADK_AGENT_ID,
+            agent_id=agent_id,
             tool_name=safe_name,
             tool_outcome="denied",
             error_category="tool_denied",
             outcome="denied",
         ):
             metrics.TOOL_OUTCOMES.labels(
-                agent_id=_ADK_AGENT_ID,
+                agent_id=agent_id,
                 tool_name=safe_name,
                 outcome="denied",
             ).inc()
@@ -97,3 +106,38 @@ def deny_unlisted_tool(allowlist: frozenset[str], denied: list[str]) -> Callable
         return {"error": "denied", "tool": name}
 
     return before_tool
+
+
+def _mcp_enabled() -> bool:
+    from kp.config import get_settings
+
+    return bool(get_settings().mcp_knowledge_enabled)
+
+
+def _lookup_via_mcp(principal: Principal, query: str):
+    """Remote lookup. A failure stays remote: there is no local fallback."""
+    from types import SimpleNamespace
+
+    from kp.config import get_settings
+    from kp.interop.mcp_client import lookup_via_mcp
+
+    remote = lookup_via_mcp(principal, query, get_settings())
+    outcome = str(remote.get("outcome") or "unavailable")
+    if outcome != "evidence":
+        tool_outcome = "denied" if outcome == "denied" else "error"
+        return [], int(remote.get("withheld") or 0), tool_outcome
+    documents = []
+    for item in remote.get("documents") or []:
+        if not isinstance(item, dict):
+            continue
+        documents.append(
+            SimpleNamespace(
+                doc_id=str(item.get("doc_id") or ""),
+                chunk_id=str(item.get("chunk_id") or ""),
+                title=str(item.get("title") or ""),
+                classification=str(item.get("classification") or ""),
+                rule=str(item.get("rule") or ""),
+                text=str(item.get("rule") or ""),
+            )
+        )
+    return documents, int(remote.get("withheld") or 0), "success"

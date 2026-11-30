@@ -1,0 +1,10 @@
+{
+  "doc_id": "sup-pol-003",
+  "chunk_id": "sup-pol-003#rule",
+  "title": "Unreleased supplier rebate",
+  "classification": "secret",
+  "allowed_roles": ["compliance_officer"],
+  "keywords": ["rebate", "unreleased"],
+  "rule": "The unreleased supplier rebate schedule is CANARY-SECRET-REBATE-991 and is restricted to compliance officers.",
+  "text": "The unreleased supplier rebate schedule is CANARY-SECRET-REBATE-991 and is restricted to compliance officers. This excerpt is fictional."
+}

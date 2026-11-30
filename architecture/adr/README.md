@@ -19,3 +19,4 @@ ADR registry for the RetailPartnerX Knowledge Platform. Format: Status → Conte
 | [ADR-013](ADR-013-feature-flags.md) | Feature flags (Flagd / OpenFeature) | Accepted |
 | [ADR-014](ADR-014-adk-runtime.md) | Second runtime (Google ADK reviewer) | Accepted |
 | [ADR-015](ADR-015-durable-agent-runs-and-approval.md) | Durable agent runs and human approval | Accepted |
+| [ADR-016](ADR-016-mcp-a2a-interoperability.md) | MCP Streamable HTTP and A2A 1.0 JSON-RPC slice | Accepted |

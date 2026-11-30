@@ -1,6 +1,6 @@
 # Coraium Agent Platform — Public Architecture Views
 
-> **Logical future-state designs, not an inventory of running services.** Implemented reference agents: RetailPartnerX GraphRAG on LangGraph, and one in-process Google ADK engineering-policy reviewer (MOCK unit tests; live model tool-calling not verified). A2A and most new domain agents are **planned**. These inline Mermaid illustrations describe intended architecture; do not manually edit generated Structurizr/C4 output under `architecture/diagrams/`.
+> **Logical views, not an inventory of every running service.** Implemented reference agents: RetailPartnerX GraphRAG on LangGraph, an in-process Google ADK engineering-policy reviewer, and `supplier-policy-evidence-reviewer`. Phase 8 proves MCP Streamable HTTP and one A2A 1.0 JSON-RPC task on synthetic fixtures with a MOCK model. Most domain agents remain **planned**. Live model tool-calling is not verified. Do not manually edit generated Structurizr/C4 output under `architecture/diagrams/`.
 
 ## View 1 — Platform overview
 
@@ -51,9 +51,9 @@ The track-to-runtime match is a **starting specialization, not a framework or se
 sequenceDiagram
   actor Engineer
   participant API as Coraium API / Identity
-  participant ADK as ADK DevSecOps Reviewer (planned)
-  participant A2A as A2A boundary (planned)
-  participant LG as LangGraph Retail GraphRAG (existing core)
+  participant ADK as ADK supplier reviewer (Phase 8, MOCK)
+  participant A2A as A2A 1.0 JSON-RPC (Phase 8)
+  participant LG as LangGraph supplier-evidence graph (fixtures)
   participant KB as ACL-aware Knowledge Stores
   Engineer->>API: Review supplier integration (read-only)
   API->>ADK: Authorized review context
@@ -67,7 +67,7 @@ sequenceDiagram
   API-->>Engineer: Review only - no automatic configuration write
 ```
 
-**Required proof before "implemented":** separate running services and manifests, real A2A task IDs and Agent Cards, denied access tests, failure/deadline behavior, end-to-end trace correlation. API and dataset isolation for health data is not demonstrated by this sequence.
+Phase 8 records that proof for synthetic supplier fixtures: separate processes, an Agent Card, task id, status, artifact, denial, timeout, and cancel. The LangGraph participant is `kp.interop.retail_graph`, not the Neo4j GraphRAG chat graph. Trace correlation is the echoed `traceparent` / `x-trace-id`, not a live Grafana trace. Health-data isolation is not demonstrated. See [phase-8-evidence.md](./phase-8-evidence.md).
 
 ## View 4 — Product surfaces
 
