@@ -165,6 +165,36 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 
 **Exit evidence (protocol integration, MOCK model, 2026-11-30):** `supplier-policy-evidence-reviewer` is invoked through the existing agent API. MCP Streamable HTTP and A2A 1.0 JSON-RPC run between local processes with denial, timeout, cancel, and replay tests. Remote flags default off. The supplier graph is not Neo4j GraphRAG. Live model tool-calling, Helm, and the Compose profile start are not part of that proof. See [phase-8-evidence.md](./phase-8-evidence.md), [interop-runbook.md](./interop-runbook.md), and [ADR-016](../../architecture/adr/ADR-016-mcp-a2a-interoperability.md). AG-UI was not added.
 
+### Phase 9 — Event-driven AI and real-time knowledge (P1, planned)
+
+**Goal:** demonstrate a replayable, version-aware knowledge ingestion data plane without replacing the existing execution plane.
+
+- Add an optional self-hosted Apache Kafka KRaft profile, a PostgreSQL transactional outbox and a bounded consumer using existing ingestion/indexing code.
+- Use versioned event contracts, stable document keys, at-least-once delivery, idempotent projections, deletion and ACL revocation fencing. Never treat Kafka as the authorization source or run ledger.
+- Prove one synthetic supplier policy update through actual Qdrant and Neo4j retrieval, not just the Phase 8 fixture graph. Measure source-commit-to-authorized-retrieval freshness and recovery.
+- Preserve the default non-Kafka ingestion path; define safe mode switching and reconciliation.
+- Implementation brief: [Phase 9](./phase-9-cursor.md).
+
+**Exit evidence:** real local broker and stores, duplicate/out-of-order/restart tests, stale-version and ACL denial tests, measured freshness, rollback and documented limits.
+
+### Phase 10 — Intelligent stream processing (P2, conditional)
+
+Evaluate Debezium/Kafka Connect for a second source, schema registry for independent producers, and Apache Flink for a justified stateful join/window. Add hybrid context routing and permission-aware cache invalidation only with measurable benefits. Compare against Python consumers and existing Redis; no mandatory Flink or managed cloud dependency.
+
+**Exit evidence:** one measured enrichment or CDC use case with schema evolution, replay, lag and failure tests.
+
+### Phase 11 — Proactive agentic systems (P2, conditional)
+
+One allowlisted business event triggers a bounded read-only agent through existing admission, Flagd and durable run ledger. Deduplicate triggers, cap budgets and loops, reauthorize at execution; sensitive writes retain human approval. Separate synchronous security gates from asynchronous quality review.
+
+**Exit evidence:** one policy-change review with duplicate suppression, denial, recovery and trace-to-eval proof.
+
+### Phase 12 — Enterprise deployment and scalability (P2, conditional)
+
+Validate outstanding local integration gates; evaluate Strimzi and multi-broker deployment only when resource and availability requirements justify them. Measure saturation, recovery, retention/deletion, security boundaries and operational costs. No production readiness, multi-tenant isolation or certification claim without evidence.
+
+**Exit evidence:** reproducible deployment and failure drills with measured capacity and explicitly bounded guarantees.
+
 ## Product and engineering quality tracks (cross-cutting)
 
 These are **not competing phases**: apply them as relevant to each P0/P1 capability. Refer to the [capability map](./capabilities.md) for current evidence and gaps.
@@ -215,7 +245,7 @@ Before marking any work *verified*, record:
 5. **Artifacts:** a trace, audit sample, small eval report and linkable documentation.
 6. **Honest limits:** local/single-node versus replicas; simulated versus real provider; no unearned production or compliance claims.
 
-**Implementation order:** verify/harden existing Phases 1–3 → multi-runtime reference agent → durable run lifecycle → trace-to-eval reliability loop → interoperability only where useful. Avoid packaging work with no demonstrated runtime benefit.
+**Implementation order:** verify/harden existing Phases 1–3 → multi-runtime reference agent → durable run lifecycle → trace-to-eval reliability loop → interoperability only where useful → optional streaming knowledge data plane → conditional enrichment, proactive triggers and deployment verification. Avoid packaging work with no demonstrated runtime benefit.
 
 ## Domain expansion track (P2 / later)
 
