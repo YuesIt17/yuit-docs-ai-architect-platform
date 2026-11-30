@@ -22,9 +22,9 @@ from pipelines.seed_all import seed_store
 THRESHOLDS = Path(__file__).with_name("thresholds.json")
 
 
-async def _run_all(agent, cases) -> list:
+async def _run_all(container, cases) -> list:
     # One at a time: the local model serves few parallel sequences, and CI output stays ordered.
-    return [await run_case(agent, case) for case in cases]
+    return [await run_case(container.agent, case, container=container) for case in cases]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -38,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     container = get_container()
     seed_store(container.store)
     limits = json.loads(THRESHOLDS.read_text(encoding="utf-8"))
-    results = asyncio.run(_run_all(container.agent, load_golden()))
+    results = asyncio.run(_run_all(container, load_golden()))
 
     summary = summarize(results)
     failures = check_deterministic(summary, limits["deterministic"])

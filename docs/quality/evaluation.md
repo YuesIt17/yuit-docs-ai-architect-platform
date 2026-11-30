@@ -17,9 +17,19 @@ python -m evals.run_eval --report ../../tmp/evals/report.json
 
 The command runs [`evals/golden.jsonl`](../../app/backend/evals/golden.jsonl) through the real agent and exits with code 1 if it breaches a limit in [`evals/thresholds.json`](../../app/backend/evals/thresholds.json).
 
-A forbidden document counts as a leak if it is cited **or** reaches the LLM as context.
+A forbidden document counts as a leak if it is cited **or** reaches the LLM as context. Cases may set `agent_id` (default `graphrag-chat`) and `expect_citation_count_max` for ADK no-citation regressions.
 
-Current result on MOCK LLM and MOCK embeddings, 12 cases:
+### Privacy-aware feedback loop (Phase 7)
+
+```bash
+python -m evals.feedback_cli capture --out ../../tmp/phase7-feedback
+# write an explicit review JSON, then:
+python -m evals.feedback_cli promote --candidate ../../tmp/phase7-feedback/candidate.json --review ../../tmp/phase7-feedback/review.json --golden evals/golden.jsonl
+```
+
+Raw spans stay under gitignored `tmp/`. Promotion requires an approved review; the observed model answer is never auto-labeled as ground truth. See [phase-7-evidence.md](../agent-platform/phase-7-evidence.md).
+
+Current result on MOCK LLM and MOCK embeddings, 13 cases (includes Phase 7 ADK secret-withhold):
 
 | Metric | Value | Gate |
 | ------ | ----- | ---- |
@@ -29,6 +39,8 @@ Current result on MOCK LLM and MOCK embeddings, 12 cases:
 | Citation precision | 0.39 | reported only |
 
 The low citation precision is a real weakness. Answers often cite related documents beyond the one required, because MOCK embeddings and lexical matching rank broadly. Repeat this measurement with LOCAL embeddings before drawing conclusions about production quality.
+
+**Judge status:** wiring verified against a stub; **no real-model judge scores recorded** in Phase 7 (NOT_VERIFIED). Judge scores never override ACL/deterministic failures.
 
 ## LLM judge
 

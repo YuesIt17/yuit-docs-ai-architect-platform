@@ -226,15 +226,23 @@ class ChatService:
             agent=self.c.agent,
             llm=self.c.llm,
         )
+        from kp.observability.agent_attrs import classify_chat_outcome
+
         with span(
             "agent",
             runtime=adapter.runtime,
             request_id=request_id,
             agent_id=manifest.metadata.id,
-        ):
+            manifest_version=manifest.metadata.version,
+            gateway_alias=model_alias or "none",
+            mode="live" if self.c.llm.get_config().provider != "MOCK" else "MOCK",
+        ) as agent_span:
             state = await adapter.invoke(turn)
             if not state.get("trace_id"):
                 state["trace_id"] = current_trace_id()
+            outcome, error_category = classify_chat_outcome(state)
+            agent_span.set(outcome=outcome, error_category=error_category)
+            metrics.AGENT_OUTCOMES.labels(runtime=adapter.runtime, outcome=outcome).inc()
         return state
 
     def _finish_turn(
@@ -296,6 +304,7 @@ class ChatService:
         )
         record_request_audit(self.c, self.settings, request_id, principal, denied, started, "chat")
         metrics.REQUESTS.labels(endpoint="chat", status=decision).inc()
+        metrics.UNAUTHORIZED_BLOCKS.labels(boundary="admission", reason=decision).inc()
 
     async def handle(self, body: ChatRequest, principal: Principal) -> ChatResponse | Any:
         """Run a chat turn; returns ChatResponse or ("stream", async generator) for SSE."""

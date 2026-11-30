@@ -16,8 +16,8 @@ This is the **capability inventory** for Coraium Agent Platform. RetailPartnerX 
 | Durable execution | PostgreSQL ledger `agent_platform` and a lease worker for one simulated acknowledgement. Memory tests and `TEST_POSTGRES_DSN` integration passed on 2026-11-29. Default backend remains memory | Compose restart drill did not finish in that run. No Temporal. Chat audit is still in memory | P1 |
 | Identity/permissions | Role ACL, Keycloak/Go BFF option | Agent identity, delegated user scopes, tool-level authorization and credential isolation | P0/P1 |
 | Secrets | Vault + External Secrets Operator templates, dynamic PostgreSQL DSN design | End-to-end rotation/revocation verification, no secrets in logs or agent manifests | P1 |
-| Reliability | OTel/LGTM, load tests, SRE documentation | Agent SLIs/SLOs, gateway failure drill, dashboards, actionable runbooks | P1 |
-| Quality feedback | Golden-set/ACL gates, DeepEval-shaped judge, OTel | Scrub trace → review → labeled dataset → CI regression; real local judge evidence | P1 |
+| Reliability | OTel/LGTM, agent/tool/run span contract, Agent Platform Ops dashboard JSON, SLI definitions, ops runbook, MOCK gateway-retry drill | Live Grafana render of new panels; speculative SLO targets without load baseline | P1 |
+| Quality feedback | Golden-set/ACL gates; `evals.feedback_cli` capture→review→promote; one Phase 7 ADK case in CI golden set | Real local judge evidence still NOT_VERIFIED | P1 |
 | Knowledge and artifacts | GraphRAG, Neo4j, Qdrant, MinIO, session checkpoints | Provenance-aware document model, lifecycle/retention, optional scoped long-term memory | P1 |
 | Regulated-data readiness | Closed default, ACL, audit and K8s hardening | Durable audit, privacy-by-design, deletion/retention, boundaries/controls evidence | P1 |
 

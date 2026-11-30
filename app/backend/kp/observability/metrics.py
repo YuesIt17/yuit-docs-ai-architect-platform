@@ -18,3 +18,35 @@ CACHE_EVICTIONS = Counter("semantic_cache_evictions_total", "Cache entries dropp
 REQUESTS = Counter("kp_requests_total", "API requests", ["endpoint", "status"])
 ACL_DENIES = Counter("acl_denies_total", "ACL denials", ["role"])
 KILL_SWITCH_BLOCKS = Counter("agent_kill_switch_blocks_total", "Requests blocked by kill_switch_agents", ["agent_id"])
+
+# Phase 7 agent-platform signals — labels are bounded enums only (no run/request IDs).
+TOOL_OUTCOMES = Counter(
+    "agent_tool_outcomes_total",
+    "Agent tool boundary outcomes",
+    ["agent_id", "tool_name", "outcome"],
+)
+GATEWAY_PROBES = Counter(
+    "agent_gateway_probes_total",
+    "Gateway probe results from the durable run worker",
+    ["result"],
+)
+UNAUTHORIZED_BLOCKS = Counter(
+    "agent_unauthorized_blocks_total",
+    "Unauthorized action blocks at tool or admission boundaries",
+    ["boundary", "reason"],
+)
+RUN_TERMINAL = Counter(
+    "agent_run_terminal_total",
+    "Accepted durable runs reaching a terminal status",
+    ["status", "error_code"],
+)
+RUN_RESULT_LATENCY = Histogram(
+    "agent_run_time_to_result_ms",
+    "Wall time from accepted create to terminal status for durable runs",
+    buckets=_MS_BUCKETS,
+)
+AGENT_OUTCOMES = Counter(
+    "agent_invoke_outcomes_total",
+    "Synchronous agent invoke outcomes",
+    ["runtime", "outcome"],
+)

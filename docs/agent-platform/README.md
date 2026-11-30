@@ -20,6 +20,11 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [phase-6-system-design.md](phase-6-system-design.md) | Phase 6 container, sequence, state, redelivery, ERD, and Compose views |
 | [phase-4-evidence.md](phase-4-evidence.md) | Phase 4 unit, eval, and Compose smoke record |
 | [phase-6-evidence.md](phase-6-evidence.md) | Phase 6 ledger tests and the 2026-11-29 Docker run |
+| [phase-7-evidence.md](phase-7-evidence.md) | Phase 7 telemetry, feedback loop, eval regression, ops evidence |
+| [operational-visibility.md](operational-visibility.md) | Agent SLI definitions and dashboard notes |
+| [ops-runbook.md](ops-runbook.md) | Gateway outage, denied approval, stuck lease |
+| [audit-design.md](audit-design.md) | Durable/tamper-evident audit design (not a certification) |
+| [measurement-procedure.md](measurement-procedure.md) | Local latency/usage measurement procedure |
 | [genai-gateway.md](genai-gateway.md) | LiteLLM gateway profiles and request path |
 | [feature-flags.md](feature-flags.md) | Flagd / kill-switch |
 

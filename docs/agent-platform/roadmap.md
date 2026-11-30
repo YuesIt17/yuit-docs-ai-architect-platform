@@ -34,7 +34,7 @@ The entries below describe code and documentation, **not necessarily a live inte
 | Feature flags | Flagd OFREP/in-memory, model/prompt variants, start-of-run kill-switch and audit; [ADR-013](../../architecture/adr/ADR-013-feature-flags.md). OFREP outage fails closed for new runs (unit-tested) | Live Flagd smoke; active-run cancellation is not implemented |
 | State and background work | LangGraph session checkpoints (PostgreSQL in live mode); Celery for **document ingestion** | Checkpoints do not alone guarantee idempotent durable agent jobs, approval, or resume APIs |
 | Identity and security | Role-based retrieval ACL; optional Keycloak + Go BFF; Kubernetes hardening, secrets options and audit | Separate agent/delegated identity, tool authorization, retention, durable audit and sandbox enforcement still need work |
-| Observability and evaluation | OTel → Prometheus/Grafana/Loki/Tempo; deterministic golden-set and ACL CI gate; optional DeepEval wiring | Agent/tool-span conventions and trace→review→eval feedback loop not yet demonstrated; real-model judge results not recorded |
+| Observability and evaluation | OTel → Prometheus/Grafana/Loki/Tempo; allowlisted agent/tool/run spans (Phase 7); deterministic golden-set and ACL CI gate; optional DeepEval wiring; local trace→review→promote CLI | Real-model judge results not recorded; live Grafana rendering of Agent Platform Ops marked separately |
 | Reference agents | `graphrag-chat` is invokable; `label-assistant` is registered but has a separate vision API/stub invoke | Prove a second agent using shared platform contract, not merely a second manifest |
 | K8s and IaC | Docker/Compose, Helm, local K8s hardening; AWS Terraform materials | No verified CRD/operator, cloud production cluster, or multi-cloud operation |
 
@@ -151,7 +151,7 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 - Make audit durable/tamper-evident as a design step beyond current in-memory rows. Clearly differentiate technical control demonstrations from GDPR/HDS/ISO 27001/SOC 2 certification.
 - Compare model cost/latency and capacity using **real local usage measurements**; document route/failover, cache correctness, token budget and provider-quota simulations. No made-up PTU/GSU reservations.
 
-**Exit evidence:** one reproducible trace becomes a sanitized eval case that fails a deliberate regression; dashboard/runbook shows why a run failed and how it can be recovered.
+**Exit evidence (MOCK, 2026-11-30):** allowlisted telemetry tests; one ADK secret-withhold capture promoted into `golden.jsonl`; deliberate eval regression exit 1 then restore exit 0; Agent Platform Ops dashboard JSON + SLI/runbook/audit design docs. See [phase-7-evidence.md](./phase-7-evidence.md), [operational-visibility.md](./operational-visibility.md), [ops-runbook.md](./ops-runbook.md). Live Compose obs rendering and real-model judge scores remain separately marked. Long-term memory was not added.
 
 ### Phase 8 — Interoperability and platform adoption (P2)
 
