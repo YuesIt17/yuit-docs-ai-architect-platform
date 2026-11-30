@@ -50,7 +50,7 @@ The project-wide capability map uses **`planned`, `implemented`, `verified`, and
 | Worker recovery | Postgres integration redelivered a crashed attempt and kept one side-effect row | A second worker lost the lease fence and did not insert twice | Phase 6. The 2026-11-29 Compose restart drill did not finish |
 | Tool interoperability | One authorized read-only MCP source | Scope denial, timeout, malformed content, injected tool response | Phase 8 |
 | Cross-system agent call | Actual separate runtime and A2A task/Agent Card | Cross-tenant access denial and failed task propagation | Phases 5 and 8 |
-| Review feedback loop | Redacted trace becomes regression case | Secret/PII never exported to public fixtures | Phase 7 |
+| Review feedback loop | Redacted trace becomes regression case | Secret/PII never exported to public fixtures | Phase 7 MOCK demo: `evals.feedback_cli` + ADK golden case (see [phase-7-evidence.md](./phase-7-evidence.md)); Engineering Intelligence AutoReview still planned |
 | Concurrency and resilience | Recorded load, p50/p95, saturation and recovery | Backpressure, rate limit and kill switch behavior tested | Later |
 
 ## Suggested fixture boundaries

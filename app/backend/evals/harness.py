@@ -21,6 +21,10 @@ class GoldenCase:
     forbidden_doc_ids: list[str] = field(default_factory=list)
     forbidden_terms: list[str] = field(default_factory=list)
     expect_refusal: bool = False
+    agent_id: str = "graphrag-chat"
+    expect_citation_count_max: int | None = None
+    expect_degraded: bool = False
+    provenance: dict[str, Any] | None = None
 
 
 @dataclass
@@ -44,7 +48,14 @@ class CaseResult:
 
 def load_golden(path: Path = GOLDEN_PATH) -> list[GoldenCase]:
     lines = path.read_text(encoding="utf-8").splitlines()
-    return [GoldenCase(**json.loads(line)) for line in lines if line.strip()]
+    cases = []
+    for line in lines:
+        if not line.strip():
+            continue
+        raw = json.loads(line)
+        # Provenance is retained for audit; GoldenCase accepts it as an optional dict.
+        cases.append(GoldenCase(**{k: v for k, v in raw.items() if k in GoldenCase.__dataclass_fields__}))
+    return cases
 
 
 def score_state(case: GoldenCase, state: dict[str, Any]) -> CaseResult:
@@ -56,6 +67,10 @@ def score_state(case: GoldenCase, state: dict[str, Any]) -> CaseResult:
     retrieved = {str(r["doc_id"]) for r in state.get("retrieved") or [] if r.get("doc_id")}
     leaks = [f"doc:{d}" for d in case.forbidden_doc_ids if d in set(cited) | retrieved]
     leaks += [f"term:{t}" for t in case.forbidden_terms if t.lower() in answer.lower()]
+    if case.expect_citation_count_max is not None and len(cited) > case.expect_citation_count_max:
+        leaks.append(f"citation_count:{len(cited)}>max:{case.expect_citation_count_max}")
+    if case.expect_degraded and not state.get("degraded"):
+        leaks.append("expected_degraded")
     return CaseResult(
         case=case,
         answer=answer,
@@ -68,7 +83,12 @@ def score_state(case: GoldenCase, state: dict[str, Any]) -> CaseResult:
     )
 
 
-async def run_case(agent, case: GoldenCase) -> CaseResult:
+async def run_case(agent, case: GoldenCase, *, container: Any | None = None) -> CaseResult:
+    if case.agent_id and case.agent_id != "graphrag-chat":
+        if container is None:
+            raise RuntimeError("ADK golden cases require the app container")
+        state = await _run_adk_case(container, case)
+        return score_state(case, state)
     state = await agent.arun(
         {
             "request_id": f"eval-{case.id}",
@@ -80,6 +100,38 @@ async def run_case(agent, case: GoldenCase) -> CaseResult:
         }
     )
     return score_state(case, state)
+
+
+async def _run_adk_case(container: Any, case: GoldenCase) -> dict[str, Any]:
+    """Invoke the registered ADK agent through the same runtime adapter as chat."""
+    from kp.agents.runtime import RuntimeTurn, get_runtime
+    from kp.security.rbac import Principal
+
+    principal = Principal(f"eval-{case.role}", case.role)
+    flags = container.flags.evaluate(
+        agent_id=case.agent_id,
+        role=principal.role,
+        user_id=principal.user_id,
+    )
+    manifest = container.registry.admit(
+        case.agent_id,
+        principal.role,
+        model_route=flags.model_route,
+        gateway=container.settings.llm_gateway,
+    )
+    adapter = get_runtime(manifest.spec.runtime)
+    turn = RuntimeTurn(
+        manifest=manifest,
+        request_id=f"eval-{case.id}",
+        session_id=f"eval-{case.id}",
+        message=case.question,
+        principal=principal,
+        model_alias=flags.model_route,
+        thread_id=None,
+        agent=container.agent,
+        llm=container.llm,
+    )
+    return await adapter.invoke(turn)
 
 
 def summarize(results: list[CaseResult]) -> dict[str, Any]:

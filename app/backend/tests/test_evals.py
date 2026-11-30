@@ -28,7 +28,7 @@ async def test_golden_set_passes_the_gate():
     get_container.cache_clear()
     container = get_container()
     seed_store(container.store)
-    results = [await run_case(container.agent, case) for case in load_golden()]
+    results = [await run_case(container.agent, case, container=container) for case in load_golden()]
     summary = summarize(results)
     assert check_deterministic(summary, LIMITS) == [], [(r.case.id, r.cited_doc_ids, r.leaks) for r in results]
 
