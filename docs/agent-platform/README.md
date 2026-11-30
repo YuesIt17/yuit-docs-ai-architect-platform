@@ -24,3 +24,7 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [feature-flags.md](feature-flags.md) | Flagd / kill-switch |
 
 ADRs: [ADR-011](../../architecture/adr/ADR-011-agent-manifest-registry.md) · [ADR-012](../../architecture/adr/ADR-012-genai-gateway.md) · [ADR-013](../../architecture/adr/ADR-013-feature-flags.md) · [ADR-014](../../architecture/adr/ADR-014-adk-runtime.md) · [ADR-015](../../architecture/adr/ADR-015-durable-agent-runs-and-approval.md)
+
+## System Design package
+
+[System Design baseline](../system-design/README.md) — requirements, workload and sizing assumptions, current vs target topology, critical flows, reliability/security gates and architectural decision register. The package distinguishes evidence from unverified targets.
