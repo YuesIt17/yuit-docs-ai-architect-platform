@@ -27,6 +27,7 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [phase-10-evidence.md](phase-10-evidence.md) | One supplier-policy join and the processor deferral |
 | [phase-11-evidence.md](phase-11-evidence.md) | Read-only MOCK review and what was not started |
 | [phase-12-evidence.md](phase-12-evidence.md) | Compose/Helm recheck, broker decision, smoke, blocked backup |
+| [phases-9-12-evidence.md](phases-9-12-evidence.md) | Matrix for Phases 9–12, including the final commands |
 | [streaming-runbook.md](streaming-runbook.md) | Retention, deletion, and the backup command that was not run |
 | [interop-runbook.md](interop-runbook.md) | Start, roll back, and measure the MCP and A2A processes |
 | [operational-visibility.md](operational-visibility.md) | Agent SLI definitions and dashboard notes |
