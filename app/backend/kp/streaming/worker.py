@@ -21,8 +21,21 @@ def main(argv: list[str] | None = None) -> int:
     if not settings.streaming_knowledge:
         raise SystemExit("STREAMING_KNOWLEDGE is off")
     stream = build_knowledge_stream(settings)
-    for _ in range(max(1, args.passes)):
-        stream.drain()
+    review = None
+    if settings.kafka_bootstrap_servers:
+        from kp.deps import get_container
+        from kp.streaming.trigger import wire_kafka_review
+
+        review = wire_kafka_review(stream, get_container().run_service)
+    try:
+        for _ in range(max(1, args.passes)):
+            stream.drain()
+            if review is not None:
+                review.execute()
+    finally:
+        close = getattr(stream.bus, "close", None)
+        if close is not None:
+            close()
     return 0
 
 

@@ -24,3 +24,6 @@ ADR registry for the RetailPartnerX Knowledge Platform. Format: Status → Conte
 | [ADR-018](ADR-018-python-stream-enrichment.md) | Python supplier-policy join; defer Debezium, Apicurio, Flink | Accepted |
 | [ADR-019](ADR-019-readonly-supplier-review.md) | Read-only supplier-policy review on the run ledger | Accepted |
 | [ADR-020](ADR-020-single-node-kraft.md) | Single-node KRaft; defer Strimzi | Accepted |
+| [ADR-021](ADR-021-deterministic-product-runtime.md) | Product agents use a deterministic runtime name | Accepted |
+| [ADR-022](ADR-022-patch-text-until-isolation.md) | Engineering patches stay text until isolation is proven | Accepted |
+| [ADR-023](ADR-023-license-requires-owner.md) | No license change without the repository owner | Accepted |

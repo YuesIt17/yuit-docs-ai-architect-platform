@@ -81,7 +81,7 @@ export function Layout() {
       <header className="brand-bar">
         <div className="brand">
           <strong>RetailPartnerX</strong>
-          <span>Knowledge Platform · GraphRAG + Labels</span>
+          <span>Coraium Agent Platform · RetailPartnerX</span>
         </div>
         <div className="controls">
           {authMode === "demo" && (
@@ -117,6 +117,7 @@ export function Layout() {
                 ["/llm", "LLM", false],
                 ["/graph", "Graph", false],
                 ["/ops", "Ops", false],
+                ["/products", "Products", false],
               ] as const
             ).map(([to, label, end]) => (
               <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? "active" : undefined)}>

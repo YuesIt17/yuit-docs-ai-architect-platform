@@ -187,6 +187,12 @@ export function newSessionId(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+export async function postProduct(path: string, body: unknown): Promise<unknown> {
+  const res = await api(path, { method: "POST", ...jsonBody(body) });
+  if (!res.ok) await parseError(res);
+  return res.json();
+}
+
 export async function chat(message: string, sessionId: string, stream = false): Promise<ChatResponse> {
   const res = await api("/v1/chat", {
     method: "POST",

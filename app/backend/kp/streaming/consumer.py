@@ -10,8 +10,9 @@ import time
 from collections.abc import Callable
 
 from kp.streaming.bounds import BoundExceeded, Bounds, ConcurrencyGate
-from kp.streaming.events import REVOKED, SUPPLIER_CHANGED, IncompatibleEvent, validate_event
+from kp.streaming.events import REVOKED, SUPPLIER_CHANGED, IncompatibleEvent, ReviewDeferred, validate_event
 from kp.streaming.projection import SingleDocWriter
+from kp.streaming.redact import redact_event_payload
 
 
 class Consumer:
@@ -25,9 +26,15 @@ class Consumer:
         self.live_targets = None
         self._gate = ConcurrencyGate(bounds.max_concurrency)
         self._supplier = None
+        self._review = None
+        self.deferred_reviews: list[str] = []
 
     def set_supplier_handler(self, handler) -> None:
         self._supplier = handler
+
+    def set_review_callback(self, callback) -> None:
+        """Optional read-only review. It runs only after a projection commit."""
+        self._review = callback
 
     def consume_available(self, bus) -> list[str]:
         start = self.clock()
@@ -63,15 +70,19 @@ class Consumer:
         try:
             event = validate_event(raw)
         except IncompatibleEvent as exc:
-            self.store.quarantine(raw if isinstance(raw, dict) else {"raw": str(raw)}, str(exc))
+            self.store.quarantine(redact_event_payload(raw), str(exc))
             self.store.advance_offset("projection", "outbox")
             return "quarantine"
         event_id = event["event_id"]
         if self.store.already_applied(event_id):
+            if self._review_blocked(event):
+                return "crashed"
             self.store.advance_offset("projection", "outbox")
             return "duplicate"
         current = self.projection.committed_version(event["doc_id"])
         if current is not None and int(event["version"]) <= current:
+            if self._review_blocked(event):
+                return "crashed"
             self.store.mark_applied(event_id, int(event["version"]))
             self.store.advance_offset("projection", "outbox")
             return "stale"
@@ -79,14 +90,30 @@ class Consumer:
         if self.crash_before_commit:
             self.crash_before_commit = False
             return "crashed"
-        self.projection.commit_pending()
+        # Both live surfaces must succeed before the version becomes readable.
         if self.live_writer is not None and self.live_targets is not None:
             qdrant, neo4j = self.live_targets
-            self.live_writer.apply(event, qdrant, neo4j)
+            try:
+                self.live_writer.apply(event, qdrant, neo4j)
+            except Exception:
+                return "crashed"
+        self.projection.commit_pending()
         if event["event_type"] == SUPPLIER_CHANGED and self._supplier is not None:
             self._supplier(event)
         if event["event_type"] == REVOKED and self._supplier is not None:
             self._supplier(event)
+        if self._review_blocked(event):
+            return "crashed"
         self.store.mark_applied(event_id, int(event["version"]))
         self.store.advance_offset("projection", "outbox")
         return "applied"
+
+    def _review_blocked(self, event: dict) -> bool:
+        if self._review is None or event.get("event_type") != SUPPLIER_CHANGED:
+            return False
+        try:
+            self._review(event)
+        except ReviewDeferred:
+            self.deferred_reviews.append(str(event.get("event_id") or ""))
+            return True
+        return False

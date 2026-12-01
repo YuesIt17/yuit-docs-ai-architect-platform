@@ -1,6 +1,6 @@
 # Coraium Agent Platform — documentation
 
-Architecture, control-plane, engineering standards, public diagrams and launch planning. **RetailPartnerX** is the working LangGraph retail example. One read-only Google ADK engineering reviewer is unit-tested. Phase 8 adds a synthetic supplier-policy reviewer, a Streamable HTTP MCP lookup, and one A2A 1.0 JSON-RPC delegation between separate processes (MOCK model; live tool-calling not verified). Phase 9 adds an optional streaming head and outbox (default off, single-node, not HA). Phase 10 keeps one supplier-policy version on that consumer and does not add Debezium, Apicurio, or Flink. Phase 11 opens one MOCK read-only review on the in-memory bus. Phase 12 keeps the broker on one KRaft node. Backup and restore were not measured. Further domains remain proposed.
+Architecture, control-plane, engineering standards, public diagrams and launch planning. **RetailPartnerX** is the working LangGraph retail example. One read-only Google ADK engineering reviewer is unit-tested. Phase 8 adds a synthetic supplier-policy reviewer, a Streamable HTTP MCP lookup, and one A2A 1.0 JSON-RPC delegation between separate processes (MOCK model; live tool-calling not verified). Phase 9 adds an optional streaming head and outbox (default off, single-node, not HA). Phase 10 keeps one supplier-policy version on that consumer and does not add Debezium, Apicurio, or Flink. Phase 11 opens one MOCK read-only review on the in-memory bus. Phase 12 keeps the broker on one KRaft node. A later recheck measured one idle restore and did not claim an RTO. Phases 13–16 add synthetic enterprise, engineering, and personal products on the same registry. They are not a production release. See [productization-evidence.md](./productization-evidence.md).
 
 | Doc | Purpose |
 | --- | ------- |
@@ -28,6 +28,12 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [phase-10-evidence.md](phase-10-evidence.md) | One supplier-policy join and the processor deferral |
 | [phase-11-evidence.md](phase-11-evidence.md) | Read-only MOCK review and what was not started |
 | [phase-12-evidence.md](phase-12-evidence.md) | Compose/Helm recheck, broker decision, smoke, blocked backup |
+| [productization-baseline.md](productization-baseline.md) | Integration gates before phases 13–16 |
+| [phase-13-evidence.md](phase-13-evidence.md) | Synthetic enterprise evidence report |
+| [phase-14-evidence.md](phase-14-evidence.md) | Synthetic SDLC review and manual patch |
+| [phase-15-evidence.md](phase-15-evidence.md) | Synthetic wellness agents and limits |
+| [phase-16-evidence.md](phase-16-evidence.md) | Client, quickstart, and release checklist |
+| [productization-evidence.md](productization-evidence.md) | Combined status matrix |
 | [phases-9-12-evidence.md](phases-9-12-evidence.md) | Matrix for Phases 9–12, including the final commands |
 | [streaming-runbook.md](streaming-runbook.md) | Retention, deletion, and the backup command that was not run |
 | [interop-runbook.md](interop-runbook.md) | Start, roll back, and measure the MCP and A2A processes |

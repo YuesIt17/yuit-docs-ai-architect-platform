@@ -229,6 +229,14 @@ class InMemoryRunStore:
         with self._lock:
             return sum(1 for effect in self._effects.values() if effect["run_id"] == run_id)
 
+    def side_effects(self, run_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            return [
+                copy.deepcopy(item)
+                for item in self._effects.values()
+                if item["run_id"] == run_id
+            ]
+
     def audits(self, run_id: str) -> list[dict[str, Any]]:
         with self._lock:
             return copy.deepcopy(self._audits.get(run_id, []))

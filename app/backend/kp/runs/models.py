@@ -54,6 +54,10 @@ SUPPLIER_REVIEW_ROLE = "category_manager"
 SUPPLIER_REVIEW_RULE = "supplier-policy-change-review@1"
 SUPPLIER_REVIEW_QUERY = "Review the published supplier policy version."
 SUPPLIER_REVIEW_DEPTH = 1
+ENTERPRISE_REPORT_ACTION = "enterprise_evidence_report"
+ENTERPRISE_AGENT_ID = "enterprise-evidence-reviewer"
+PATCH_ACTION = "propose_synthetic_patch"
+SDLC_AGENT_ID = "engineering-sdlc-reviewer"
 REJECT_REASONS = frozenset({"not_approved", "out_of_scope", "insufficient_evidence"})
 
 _DOC_KEYS = ("doc_id", "chunk_id", "title", "classification", "rule")

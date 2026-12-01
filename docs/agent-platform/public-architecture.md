@@ -69,19 +69,19 @@ sequenceDiagram
 
 Phase 8 records that proof for synthetic supplier fixtures: separate processes, an Agent Card, task id, status, artifact, denial, timeout, and cancel. The LangGraph participant is `kp.interop.retail_graph`, not the Neo4j GraphRAG chat graph. Trace correlation is the echoed `traceparent` / `x-trace-id`, not a live Grafana trace. Health-data isolation is not demonstrated. See [phase-8-evidence.md](./phase-8-evidence.md).
 
-Phase 9 adds an optional knowledge path (`STREAMING_KNOWLEDGE` default off): a Postgres head and outbox, then a bounded consumer that updates one document. Phase 10 keeps one supplier-policy version on that consumer and does not add Debezium, Apicurio, or Flink. Phase 11 opens one MOCK read-only review for that version on the in-memory bus. It does not change policy acknowledgement. Phase 12 keeps Kafka on one KRaft node. A later recheck started that broker and restored one idle Postgres dump in 1648.1 ms, which is not an RTO guarantee. The path is at-least-once, not exactly-once, not HA, and not production-ready. See [phase-9-evidence.md](./phase-9-evidence.md), [phase-10-evidence.md](./phase-10-evidence.md), [phase-11-evidence.md](./phase-11-evidence.md), and [phase-12-evidence.md](./phase-12-evidence.md).
+Phase 9 adds an optional knowledge path (`STREAMING_KNOWLEDGE` default off): a Postgres head and outbox, then a bounded consumer that updates one document. Phase 10 keeps one supplier-policy version on that consumer and does not add Debezium, Apicurio, or Flink. Phase 11 opens one MOCK read-only review for that version on the in-memory bus. It does not change policy acknowledgement. Phase 12 keeps Kafka on one KRaft node. A later recheck started that broker and restored one idle Postgres dump in 1648.1 ms, which is not an RTO guarantee. The path is at-least-once, not exactly-once, not HA, and not production-ready. The streaming worker attaches the Phase 11 review when `KAFKA_BOOTSTRAP_SERVERS` is set. That live path was not started in the productization change. See [phase-9-evidence.md](./phase-9-evidence.md), [phase-10-evidence.md](./phase-10-evidence.md), [phase-11-evidence.md](./phase-11-evidence.md), [phase-12-evidence.md](./phase-12-evidence.md), and [productization-evidence.md](./productization-evidence.md).
 
 ## View 4 — Product surfaces
 
 ```mermaid
 flowchart TB
   Core["Reusable Coraium Agent Platform"]
-  Core --> Personal["Personal Life Assistant (concept)"]
-  Core --> Enterprise["Enterprise Agent Platform (concept)"]
-  Personal --> Food["Food / Nutrition / Fitness examples (planned)"]
-  Personal --> Wellness["Health evidence education (planned)"]
+  Core --> Personal["Personal wellness (synthetic, non-clinical)"]
+  Core --> Enterprise["Enterprise evidence (synthetic)"]
+  Personal --> Food["Nutrition and fitness (in-process)"]
+  Personal --> Wellness["Health evidence (allowlisted public pages, not re-fetched)"]
   Enterprise --> Retail["RetailPartnerX (working reference)"]
-  Enterprise --> Eng["Policy / DevSecOps (planned)"]
+  Enterprise --> Eng["Synthetic SDLC review (patch text only)"]
   Enterprise -. "Regulated healthcare only after explicit assessment" .-> HCare["Healthcare use cases (future)"]
 ```
 

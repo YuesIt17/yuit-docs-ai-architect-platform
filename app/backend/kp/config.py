@@ -153,6 +153,7 @@ class Settings(BaseSettings):
     streaming_max_concurrency: int = 1
     supplier_review_max_concurrency: int = 2
     supplier_review_token_budget: int = 256
+    enterprise_report_token_budget: int = 200
 
     @property
     def oidc_algorithm_list(self) -> list[str]:

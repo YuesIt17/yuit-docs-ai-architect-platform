@@ -1,0 +1,51 @@
+apiVersion: kp.retailpartnerx/v1
+kind: Agent
+metadata:
+  id: health-evidence
+  version: "1.0.0"
+  display_name: Health Evidence
+  description: >
+    Cites a small allowlist of public guidance. Not a diagnosis or treatment service.
+  labels:
+    tier: product
+    domain: personal
+spec:
+  runtime: deterministic
+  entrypoint: kp.products.personal.health:HealthEvidenceAgent
+  enabled: true
+  skills:
+    - id: public-guidance
+      description: Summarize allowlisted public guidance with dates and limits
+  tools:
+    - id: retrieve_health_evidence
+      kind: builtin
+      description: Read the curated public-guidance catalog
+  memory:
+    kind: none
+    backend: memory
+  model:
+    provider_ref: settings
+    alias: chat-default
+    prompt_version_ref: settings
+  guardrails:
+    input: true
+    output: true
+    acl: role_based
+  sandbox:
+    network: deny_egress_except_llm_store
+    tool_allowlist:
+      - retrieve_health_evidence
+    timeout_seconds: 30
+  security:
+    required_roles:
+      - store_associate
+    classifications:
+      - public
+  triggers:
+    - type: api
+      enabled: true
+      path: /v1/agents/health-evidence/invoke
+    - type: a2a
+      enabled: false
+    - type: schedule
+      enabled: false

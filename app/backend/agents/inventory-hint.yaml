@@ -1,0 +1,54 @@
+apiVersion: kp.retailpartnerx/v1
+kind: Agent
+metadata:
+  id: inventory-hint
+  version: "1.0.0"
+  display_name: Inventory Hint
+  description: >
+    Example onboarding agent. One synthetic stock hint. It uses the existing
+    invoke response and does not add an API resource.
+  labels:
+    tier: example
+    domain: onboarding
+spec:
+  runtime: deterministic
+  entrypoint: kp.products.onboarding.agent:InventoryHintAgent
+  enabled: true
+  skills:
+    - id: stock-hint
+      description: Read one synthetic stock count
+  tools:
+    - id: hint_stock_status
+      kind: builtin
+      description: Return the fixture count for sku-oat-crunch
+  memory:
+    kind: none
+    backend: memory
+  model:
+    provider_ref: settings
+    alias: chat-default
+    prompt_version_ref: settings
+  guardrails:
+    input: true
+    output: true
+    acl: role_based
+  sandbox:
+    network: deny_egress_except_llm_store
+    tool_allowlist:
+      - hint_stock_status
+    timeout_seconds: 30
+  security:
+    required_roles:
+      - category_manager
+      - compliance_officer
+    classifications:
+      - public
+      - internal
+  triggers:
+    - type: api
+      enabled: true
+      path: /v1/agents/inventory-hint/invoke
+    - type: a2a
+      enabled: false
+    - type: schedule
+      enabled: false

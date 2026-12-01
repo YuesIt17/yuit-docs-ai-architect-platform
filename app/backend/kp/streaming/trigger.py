@@ -20,7 +20,7 @@ from kp.runs.models import (
 from kp.runs.service import RunService
 from kp.runs.worker import RunWorker
 from kp.security.rbac import Principal
-from kp.streaming.events import SUPPLIER_CHANGED, validate_event
+from kp.streaming.events import SUPPLIER_CHANGED, ReviewDeferred, validate_event
 from kp.streaming.fence import authorize_streaming_read
 from kp.streaming.pipeline import KnowledgeStream
 
@@ -39,6 +39,24 @@ def trigger_idempotency_key(
 ) -> str:
     raw = f"{event_id}|{rule_version}|{agent_id}|{int(document_version)}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def wire_kafka_review(stream: KnowledgeStream, run_service: RunService) -> PolicyChangeTrigger:
+    """Attach the Phase 11 trigger to the consumer used by a Kafka drain.
+
+    The in-memory tests call `consider` themselves. This wiring runs only when
+    the streaming worker is started with a bootstrap server.
+    """
+    trigger = PolicyChangeTrigger(stream, run_service)
+
+    def callback(event: dict) -> None:
+        try:
+            trigger.consider(event)
+        except ReviewCapped as exc:
+            raise ReviewDeferred() from exc
+
+    stream.consumer.set_review_callback(callback)
+    return trigger
 
 
 class PolicyChangeTrigger:

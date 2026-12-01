@@ -28,9 +28,13 @@ from kp.runs.models import (
     ACTION_KIND,
     APPROVER_ROLE,
     CANCELLED,
+    ENTERPRISE_AGENT_ID,
+    ENTERPRISE_REPORT_ACTION,
+    PATCH_ACTION,
     REJECT_REASONS,
     RESUMING,
     REVIEWER_AGENT_ID,
+    SDLC_AGENT_ID,
     SUPPLIER_REVIEW_ACTION,
     SUPPLIER_REVIEW_DEPTH,
     SUPPLIER_REVIEW_QUERY,
@@ -78,7 +82,9 @@ class RunService:
         self._validate_create(spec, triggered=trigger is not None)
         self.registry.require(spec.agent_id)
         if trigger is None:
-            if spec.agent_id != REVIEWER_AGENT_ID or spec.action_kind != ACTION_KIND:
+            if spec.action_kind == ACTION_KIND and spec.agent_id != REVIEWER_AGENT_ID:
+                raise UnsupportedAction()
+            if spec.action_kind not in {ACTION_KIND, ENTERPRISE_REPORT_ACTION, PATCH_ACTION}:
                 raise UnsupportedAction()
         else:
             self._require_trigger(principal, spec, trigger)
@@ -345,6 +351,14 @@ class RunService:
             raise InvalidRequest()
         if spec.session_id is not None and not _SESSION.fullmatch(spec.session_id):
             raise InvalidRequest()
+        if spec.action_kind == ENTERPRISE_REPORT_ACTION:
+            if triggered or spec.agent_id != ENTERPRISE_AGENT_ID:
+                raise UnsupportedAction()
+            return
+        if spec.action_kind == PATCH_ACTION:
+            if triggered or spec.agent_id != SDLC_AGENT_ID:
+                raise UnsupportedAction()
+            return
         allowed = SUPPLIER_REVIEW_ACTION if triggered else ACTION_KIND
         if spec.action_kind != allowed:
             raise UnsupportedAction()

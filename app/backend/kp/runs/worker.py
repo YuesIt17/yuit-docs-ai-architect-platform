@@ -30,6 +30,7 @@ from kp.runs.evaluate import (
 from kp.runs.models import (
     APPROVER_ROLE,
     CANCELLED,
+    ENTERPRISE_REPORT_ACTION,
     FAILED,
     RESUMING,
     RUNNING,
@@ -106,6 +107,10 @@ class RunWorker:
                     if run.status == RUNNING:
                         self._execute_readonly(run)
                     return
+                if run.action_kind == ENTERPRISE_REPORT_ACTION:
+                    if run.status == RUNNING:
+                        self._execute_enterprise(run)
+                    return
                 if run.status == RUNNING:
                     self._propose(run)
                 elif run.status == RESUMING:
@@ -181,6 +186,52 @@ class RunWorker:
         )
         self._record_terminal(run, "succeeded", "", now)
         logger.info("agent run %s readonly review succeeded", run.run_id)
+
+    def _execute_enterprise(self, run: AgentRun) -> None:
+        """Finish a read-only evidence report. This path does not insert a side effect."""
+        flags = self._flags(run)
+        if flags.kill_switch or not flags.agent_enabled:
+            self._fail(run, "kill_switch", flags)
+            return
+        if int(self.settings.enterprise_report_token_budget) < 1:
+            self._fail(run, "budget", flags)
+            return
+        try:
+            require_model_alias(run.agent_id, flags.model_route)
+            self.registry.admit(
+                run.agent_id,
+                run.initiator_role,
+                model_route=flags.model_route,
+                gateway=self.settings.llm_gateway,
+            )
+        except _ADMISSION_ERRORS:
+            self._fail(run, "policy_denied", flags)
+            return
+        desired = run.snapshot()
+        desired.status = "succeeded"
+        desired.outcome = {
+            "evidence_source": "synthetic_catalog",
+            "evidence_grounded": False,
+            "evaluation_mode": "DETERMINISTIC",
+            "executed": False,
+            "token_budget": int(self.settings.enterprise_report_token_budget),
+        }
+        desired.lease_owner = None
+        desired.lease_token = None
+        desired.lease_expires_at = None
+        now = self._now()
+        self.store.save(
+            desired,
+            expected_version=run.state_version,
+            expected_status=RUNNING,
+            require_lease=True,
+            lease_token=run.lease_token,
+            now=now,
+            event_type="run.succeeded",
+            event_payload={"mode": "DETERMINISTIC"},
+            audit=self._audit(run, "commit", "allow", flags),
+        )
+        self._record_terminal(run, "succeeded", "", now)
 
     def _propose(self, run: AgentRun) -> None:
         self._crash("before_proposal_commit")
