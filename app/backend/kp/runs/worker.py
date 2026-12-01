@@ -33,6 +33,8 @@ from kp.runs.models import (
     FAILED,
     RESUMING,
     RUNNING,
+    SUPPLIER_REVIEW_ACTION,
+    SUPPLIER_REVIEW_DEPTH,
     AgentRun,
 )
 from kp.security.rbac import Principal
@@ -70,6 +72,7 @@ class RunWorker:
         self.crash_at = crash_at
         self._now_fn = now_fn
         self.probe = probe
+        self.readonly_recheck: Callable[[AgentRun], str] | None = None
 
     def run_available(self, *, limit: int = 10) -> int:
         """Expire stale approvals, then claim and advance up to `limit` runs."""
@@ -99,14 +102,85 @@ class RunWorker:
                     self._fail(run, "deadline")
                     worker_span.set(outcome="failed", error_category="deadline")
                     return
+                if run.action_kind == SUPPLIER_REVIEW_ACTION:
+                    if run.status == RUNNING:
+                        self._execute_readonly(run)
+                    return
                 if run.status == RUNNING:
                     self._propose(run)
                 elif run.status == RESUMING:
                     self._apply(run)
             except (LeaseLost, VersionConflict):
                 worker_span.set(outcome="retry", error_category="lease_lost")
-                logger.info("agent run %s lost the lease before commit", run.run_id)
-                return
+        logger.info("agent run %s lost the lease before commit", run.run_id)
+        return
+
+    def _execute_readonly(self, run: AgentRun) -> None:
+        """Finish a supplier-policy review. This path does not insert a side effect."""
+        flags = self._flags(run)
+        if flags.kill_switch or not flags.agent_enabled:
+            self._fail(run, "kill_switch", flags)
+            return
+        proposal = run.proposal or {}
+        if int(proposal.get("causal_depth") or 0) != SUPPLIER_REVIEW_DEPTH:
+            self._fail(run, "loop_limit", flags)
+            return
+        if int(proposal.get("token_budget") or 0) < 1:
+            self._fail(run, "budget", flags)
+            return
+        try:
+            require_model_alias(run.agent_id, flags.model_route)
+            self.registry.admit(
+                run.agent_id,
+                run.initiator_role,
+                model_route=flags.model_route,
+                gateway=self.settings.llm_gateway,
+            )
+        except _ADMISSION_ERRORS:
+            self._fail(run, "policy_denied", flags)
+            return
+        try:
+            gateway_status = self._gateway_status()
+            metrics.GATEWAY_PROBES.labels(result=gateway_status[:32] or "ok").inc()
+        except GatewayUnavailable:
+            metrics.GATEWAY_PROBES.labels(result="unavailable").inc()
+            self._retry(run, flags)
+            return
+        decision = "denied"
+        if self.readonly_recheck is not None:
+            decision = self.readonly_recheck(run)
+        if decision != "allow":
+            self._fail(run, decision if decision in {"stale", "revoked", "denied"} else "policy_denied", flags)
+            return
+        desired = run.snapshot()
+        desired.status = "succeeded"
+        desired.outcome = {
+            "evidence_source": "fixture",
+            "evidence_grounded": False,
+            "evaluation_mode": "MOCK",
+            "gateway_status": gateway_status,
+            "event_id": proposal.get("event_id"),
+            "rule_version": proposal.get("rule_version"),
+            "causal_depth": SUPPLIER_REVIEW_DEPTH,
+            "token_budget": int(proposal.get("token_budget") or 0),
+        }
+        desired.lease_owner = None
+        desired.lease_token = None
+        desired.lease_expires_at = None
+        now = self._now()
+        self.store.save(
+            desired,
+            expected_version=run.state_version,
+            expected_status=RUNNING,
+            require_lease=True,
+            lease_token=run.lease_token,
+            now=now,
+            event_type="run.succeeded",
+            event_payload={"event_id": proposal.get("event_id"), "mode": "MOCK"},
+            audit=self._audit(run, "commit", "allow", flags),
+        )
+        self._record_terminal(run, "succeeded", "", now)
+        logger.info("agent run %s readonly review succeeded", run.run_id)
 
     def _propose(self, run: AgentRun) -> None:
         self._crash("before_proposal_commit")

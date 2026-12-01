@@ -38,12 +38,22 @@ TRANSITIONS = frozenset(
         (RESUMING, SUCCEEDED),
         (RESUMING, FAILED),
         (RESUMING, CANCELLED),
+        # Read-only supplier review finishes from RUNNING and does not wait for approval.
+        (RUNNING, SUCCEEDED),
     }
 )
 
 ACTION_KIND = "record_demo_policy_acknowledgement"
 REVIEWER_AGENT_ID = "engineering-policy-reviewer"
 APPROVER_ROLE = "compliance_officer"
+# Read-only supplier review. It never inserts agent_run_side_effects.
+SUPPLIER_REVIEW_ACTION = "supplier_policy_change_review"
+SUPPLIER_REVIEWER_AGENT_ID = "supplier-policy-evidence-reviewer"
+# Manifest required role for the service principal. Event payloads do not choose this.
+SUPPLIER_REVIEW_ROLE = "category_manager"
+SUPPLIER_REVIEW_RULE = "supplier-policy-change-review@1"
+SUPPLIER_REVIEW_QUERY = "Review the published supplier policy version."
+SUPPLIER_REVIEW_DEPTH = 1
 REJECT_REASONS = frozenset({"not_approved", "out_of_scope", "insufficient_evidence"})
 
 _DOC_KEYS = ("doc_id", "chunk_id", "title", "classification", "rule")

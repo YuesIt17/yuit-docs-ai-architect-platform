@@ -188,6 +188,18 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 
 **Exit evidence (in-process, 2026-12-01):** [phase-10-evidence.md](./phase-10-evidence.md). The join used the existing `sup-pol-002` fixture text. Live Kafka was still not started.
 
+### Phase 11 — Read-only review after a supplier-policy change (P2)
+
+**Goal:** open one MOCK review run when the watermark shows the published version, without acknowledging the policy.
+
+- The caller is `svc-adk-reviewer` with role `category_manager`. Event roles are ignored.
+- Action `supplier_policy_change_review` does not insert `agent_run_side_effects`.
+- `record_demo_policy_acknowledgement` is unchanged.
+- Duplicate identity, stale and revoked versions, kill switch, and caps are tested in process.
+- A live Kafka trigger was not built.
+
+**Exit evidence (in-process, 2026-12-01):** [phase-11-evidence.md](./phase-11-evidence.md) and [ADR-019](../../architecture/adr/ADR-019-readonly-supplier-review.md).
+
 ## Product and engineering quality tracks (cross-cutting)
 
 These are **not competing phases**: apply them as relevant to each P0/P1 capability. Refer to the [capability map](./capabilities.md) for current evidence and gaps.

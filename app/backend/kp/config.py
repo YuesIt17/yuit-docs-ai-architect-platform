@@ -151,6 +151,8 @@ class Settings(BaseSettings):
     streaming_max_batches: int = 8
     streaming_time_budget_seconds: float = 2.0
     streaming_max_concurrency: int = 1
+    supplier_review_max_concurrency: int = 2
+    supplier_review_token_budget: int = 256
 
     @property
     def oidc_algorithm_list(self) -> list[str]:
@@ -195,6 +197,8 @@ class Settings(BaseSettings):
             _require_interop_target(self, self.a2a_retail_url, "A2A_RETAIL_URL")
         if self.streaming_batch_size < 1 or self.streaming_max_batches < 1 or self.streaming_max_concurrency < 1:
             raise ValueError("streaming bounds must be at least 1")
+        if self.supplier_review_max_concurrency < 1 or self.supplier_review_token_budget < 1:
+            raise ValueError("supplier review caps must be at least 1")
         if self.streaming_time_budget_seconds < 0:
             raise ValueError("streaming time budget must be >= 0")
         return self

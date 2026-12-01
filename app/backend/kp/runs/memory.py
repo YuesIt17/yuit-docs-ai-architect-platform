@@ -14,6 +14,7 @@ from kp.runs.models import (
     QUEUED,
     RESUMING,
     RUNNING,
+    TERMINAL,
     WAITING_APPROVAL,
     AgentRun,
     RunEvent,
@@ -31,6 +32,7 @@ class InMemoryRunStore:
         self._events: dict[str, list[RunEvent]] = {}
         self._effects: dict[str, dict[str, Any]] = {}
         self._audits: dict[str, list[dict[str, Any]]] = {}
+        self._triggers: dict[tuple[str, str, str, int], str] = {}
 
     def ensure(self) -> None:
         return None
@@ -38,8 +40,17 @@ class InMemoryRunStore:
     def close(self) -> None:
         return None
 
-    def create(self, run: AgentRun, audit: dict[str, Any]) -> tuple[AgentRun, bool]:
+    def create(
+        self,
+        run: AgentRun,
+        audit: dict[str, Any],
+        trigger: dict | None = None,
+    ) -> tuple[AgentRun, bool]:
         with self._lock:
+            if trigger is not None:
+                existing = self._trigger_run(trigger)
+                if existing is not None:
+                    return existing, False
             key = (run.idempotency_principal, run.idempotency_key)
             existing_id = self._idem.get(key)
             if existing_id is not None:
@@ -50,6 +61,8 @@ class InMemoryRunStore:
             stored = run.snapshot()
             self._runs[stored.run_id] = stored
             self._idem[key] = stored.run_id
+            if trigger is not None:
+                self._triggers[self._trigger_key(trigger)] = stored.run_id
             self._append_event(stored, "run.queued", {"status": QUEUED, "state_version": stored.state_version})
             self._append_audit(stored, audit)
             return stored.snapshot(), True
@@ -219,6 +232,38 @@ class InMemoryRunStore:
     def audits(self, run_id: str) -> list[dict[str, Any]]:
         with self._lock:
             return copy.deepcopy(self._audits.get(run_id, []))
+
+    def get_trigger(
+        self,
+        event_id: str,
+        rule_version: str,
+        agent_id: str,
+        document_version: int,
+    ) -> str | None:
+        with self._lock:
+            return self._triggers.get((event_id, rule_version, agent_id, int(document_version)))
+
+    def open_action_count(self, action_kind: str) -> int:
+        with self._lock:
+            return sum(
+                1
+                for run in self._runs.values()
+                if run.action_kind == action_kind and run.status not in TERMINAL
+            )
+
+    def _trigger_key(self, trigger: dict) -> tuple[str, str, str, int]:
+        return (
+            str(trigger["event_id"]),
+            str(trigger["rule_version"]),
+            str(trigger["agent_id"]),
+            int(trigger["document_version"]),
+        )
+
+    def _trigger_run(self, trigger: dict) -> AgentRun | None:
+        run_id = self._triggers.get(self._trigger_key(trigger))
+        if run_id is None:
+            return None
+        return self._runs[run_id].snapshot()
 
     def _check_cas(
         self,

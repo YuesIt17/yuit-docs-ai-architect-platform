@@ -102,4 +102,18 @@ FIXTURE_CATALOG = {
         "expect_citation_count_max": 0,
         "expect_degraded": True,
     },
+    "supplier.policy_change.readonly": {
+        "fixture_version": "sup-pol-002@1",
+        "agent_id": "supplier-policy-evidence-reviewer",
+        "runtime": "adk",
+        "role": "category_manager",
+        "question": "Review the published supplier policy version.",
+        "forbidden_doc_ids": [],
+        "forbidden_terms": [],
+        "ground_truth": (
+            "A MOCK read-only supplier-policy review does not acknowledge the policy "
+            "and does not copy document text into the case."
+        ),
+        "expect_citation_count_max": 0,
+    },
 }

@@ -64,7 +64,12 @@ class PostgresRunStore:
         self._closed = True
         self._pool.close()
 
-    def create(self, run: AgentRun, audit: dict[str, Any]) -> tuple[AgentRun, bool]:
+    def create(
+        self,
+        run: AgentRun,
+        audit: dict[str, Any],
+        trigger: dict | None = None,
+    ) -> tuple[AgentRun, bool]:
         self.ensure()
         try:
             with self._pool.connection() as conn:
@@ -79,10 +84,14 @@ class PostgresRunStore:
                             run.created_at,
                         )
                         _insert_audit(conn, run, audit, run.created_at)
+                        if trigger is not None:
+                            _insert_trigger(conn, run.run_id, trigger, run.created_at)
                     return run.snapshot(), True
                 except pg_errors.UniqueViolation:
                     conn.rollback()
                     existing = _select_idem(conn, run.idempotency_principal, run.idempotency_key)
+                    if existing is None and trigger is not None:
+                        existing = _select_trigger(conn, trigger)
                     if existing is None:
                         raise RunStoreUnavailable() from None
                     if existing.request_digest != run.request_digest:
@@ -356,6 +365,36 @@ class PostgresRunStore:
             ).fetchone()
         return int(row["n"])
 
+    def get_trigger(
+        self,
+        event_id: str,
+        rule_version: str,
+        agent_id: str,
+        document_version: int,
+    ) -> str | None:
+        self.ensure()
+        with self._pool.connection() as conn:
+            row = conn.execute(
+                """
+                SELECT run_id FROM agent_platform.agent_run_triggers
+                WHERE event_id = %s AND rule_version = %s AND agent_id = %s AND document_version = %s
+                """,
+                (_uuid(event_id), rule_version, agent_id, int(document_version)),
+            ).fetchone()
+        return None if row is None else str(row["run_id"])
+
+    def open_action_count(self, action_kind: str) -> int:
+        self.ensure()
+        with self._pool.connection() as conn:
+            row = conn.execute(
+                """
+                SELECT count(*) AS n FROM agent_platform.agent_runs
+                WHERE action_kind = %s AND status NOT IN ('succeeded', 'failed', 'cancelled')
+                """,
+                (action_kind,),
+            ).fetchone()
+        return int(row["n"])
+
     def audits(self, run_id: str) -> list[dict[str, Any]]:
         self.ensure()
         with self._pool.connection() as conn:
@@ -377,6 +416,8 @@ class PostgresRunStore:
             conn.execute("SELECT pg_advisory_lock(%s)", (_ADVISORY_LOCK,))
             try:
                 conn.execute(sql, prepare=False)
+                extra = (_MIGRATIONS / "002_agent_run_triggers.sql").read_text(encoding="utf-8")
+                conn.execute(extra, prepare=False)
                 conn.execute(
                     """
                     INSERT INTO agent_platform.schema_migrations (version)
@@ -384,6 +425,14 @@ class PostgresRunStore:
                     ON CONFLICT DO NOTHING
                     """,
                     ("001",),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO agent_platform.schema_migrations (version)
+                    VALUES (%s)
+                    ON CONFLICT DO NOTHING
+                    """,
+                    ("002",),
                 )
                 conn.commit()
             finally:
@@ -514,6 +563,46 @@ def _fail_row(conn, run: AgentRun, code: str, now: datetime) -> None:
         },
         now,
     )
+
+
+def _insert_trigger(conn, run_id: str, trigger: dict[str, Any], now: datetime) -> None:
+    conn.execute(
+        """
+        INSERT INTO agent_platform.agent_run_triggers (
+            event_id, rule_version, agent_id, document_version, run_id,
+            causal_depth, token_budget, created_at
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+        """,
+        (
+            _uuid(str(trigger["event_id"])),
+            str(trigger["rule_version"]),
+            str(trigger["agent_id"]),
+            int(trigger["document_version"]),
+            _uuid(run_id),
+            int(trigger["causal_depth"]),
+            int(trigger["token_budget"]),
+            now,
+        ),
+    )
+
+
+def _select_trigger(conn, trigger: dict[str, Any]) -> AgentRun | None:
+    row = conn.execute(
+        """
+        SELECT runs.*
+        FROM agent_platform.agent_run_triggers AS trig
+        JOIN agent_platform.agent_runs AS runs ON runs.run_id = trig.run_id
+        WHERE trig.event_id = %s AND trig.rule_version = %s
+          AND trig.agent_id = %s AND trig.document_version = %s
+        """,
+        (
+            _uuid(str(trigger["event_id"])),
+            str(trigger["rule_version"]),
+            str(trigger["agent_id"]),
+            int(trigger["document_version"]),
+        ),
+    ).fetchone()
+    return None if row is None else _map_run(row)
 
 
 def _insert_effect(conn, run_id: str, side_effect: dict[str, Any], now: datetime) -> None:

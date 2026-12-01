@@ -1,6 +1,6 @@
 # Coraium Agent Platform — documentation
 
-Architecture, control-plane, engineering standards, public diagrams and launch planning. **RetailPartnerX** is the working LangGraph retail example. One read-only Google ADK engineering reviewer is unit-tested. Phase 8 adds a synthetic supplier-policy reviewer, a Streamable HTTP MCP lookup, and one A2A 1.0 JSON-RPC delegation between separate processes (MOCK model; live tool-calling not verified). Phase 9 adds an optional streaming head and outbox (default off, single-node, not HA). Phase 10 keeps one supplier-policy version on that consumer and does not add Debezium, Apicurio, or Flink. Further domains remain proposed.
+Architecture, control-plane, engineering standards, public diagrams and launch planning. **RetailPartnerX** is the working LangGraph retail example. One read-only Google ADK engineering reviewer is unit-tested. Phase 8 adds a synthetic supplier-policy reviewer, a Streamable HTTP MCP lookup, and one A2A 1.0 JSON-RPC delegation between separate processes (MOCK model; live tool-calling not verified). Phase 9 adds an optional streaming head and outbox (default off, single-node, not HA). Phase 10 keeps one supplier-policy version on that consumer and does not add Debezium, Apicurio, or Flink. Phase 11 opens one MOCK read-only review on the in-memory bus. Further domains remain proposed.
 
 | Doc | Purpose |
 | --- | ------- |
@@ -25,6 +25,7 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [phase-9-cursor.md](phase-9-cursor.md) | Derived Phase 9 acceptance list |
 | [phase-9-evidence.md](phase-9-evidence.md) | Phase 9 outbox, fence, and what was not started |
 | [phase-10-evidence.md](phase-10-evidence.md) | One supplier-policy join and the processor deferral |
+| [phase-11-evidence.md](phase-11-evidence.md) | Read-only MOCK review and what was not started |
 | [interop-runbook.md](interop-runbook.md) | Start, roll back, and measure the MCP and A2A processes |
 | [operational-visibility.md](operational-visibility.md) | Agent SLI definitions and dashboard notes |
 | [ops-runbook.md](ops-runbook.md) | Gateway outage, denied approval, stuck lease |
@@ -33,7 +34,7 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [genai-gateway.md](genai-gateway.md) | LiteLLM gateway profiles and request path |
 | [feature-flags.md](feature-flags.md) | Flagd / kill-switch |
 
-ADRs: [ADR-011](../../architecture/adr/ADR-011-agent-manifest-registry.md) · [ADR-012](../../architecture/adr/ADR-012-genai-gateway.md) · [ADR-013](../../architecture/adr/ADR-013-feature-flags.md) · [ADR-014](../../architecture/adr/ADR-014-adk-runtime.md) · [ADR-015](../../architecture/adr/ADR-015-durable-agent-runs-and-approval.md) · [ADR-016](../../architecture/adr/ADR-016-mcp-a2a-interoperability.md) · [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md) · [ADR-018](../../architecture/adr/ADR-018-python-stream-enrichment.md)
+ADRs: [ADR-011](../../architecture/adr/ADR-011-agent-manifest-registry.md) · [ADR-012](../../architecture/adr/ADR-012-genai-gateway.md) · [ADR-013](../../architecture/adr/ADR-013-feature-flags.md) · [ADR-014](../../architecture/adr/ADR-014-adk-runtime.md) · [ADR-015](../../architecture/adr/ADR-015-durable-agent-runs-and-approval.md) · [ADR-016](../../architecture/adr/ADR-016-mcp-a2a-interoperability.md) · [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md) · [ADR-018](../../architecture/adr/ADR-018-python-stream-enrichment.md) · [ADR-019](../../architecture/adr/ADR-019-readonly-supplier-review.md)
 
 ## System Design package
 

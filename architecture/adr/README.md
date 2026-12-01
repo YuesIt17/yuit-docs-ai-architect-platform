@@ -22,3 +22,4 @@ ADR registry for the RetailPartnerX Knowledge Platform. Format: Status → Conte
 | [ADR-016](ADR-016-mcp-a2a-interoperability.md) | MCP Streamable HTTP and A2A 1.0 JSON-RPC slice | Accepted |
 | [ADR-017](ADR-017-transactional-outbox-and-optional-kafka.md) | Transactional outbox and optional single-node Kafka | Accepted |
 | [ADR-018](ADR-018-python-stream-enrichment.md) | Python supplier-policy join; defer Debezium, Apicurio, Flink | Accepted |
+| [ADR-019](ADR-019-readonly-supplier-review.md) | Read-only supplier-policy review on the run ledger | Accepted |
