@@ -54,6 +54,9 @@ ocr = [
 embeddings = [
   "sentence-transformers>=3.0.0",
 ]
+streaming = [
+  "aiokafka>=0.12.0,<0.13",
+]
 
 [tool.uv]
 # rapidocr requires opencv-python, which needs libGL and a display stack. The headless build provides the same cv2

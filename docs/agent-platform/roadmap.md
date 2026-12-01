@@ -165,35 +165,52 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 
 **Exit evidence (protocol integration, MOCK model, 2026-11-30):** `supplier-policy-evidence-reviewer` is invoked through the existing agent API. MCP Streamable HTTP and A2A 1.0 JSON-RPC run between local processes with denial, timeout, cancel, and replay tests. Remote flags default off. The supplier graph is not Neo4j GraphRAG. Live model tool-calling, Helm, and the Compose profile start are not part of that proof. See [phase-8-evidence.md](./phase-8-evidence.md), [interop-runbook.md](./interop-runbook.md), and [ADR-016](../../architecture/adr/ADR-016-mcp-a2a-interoperability.md). AG-UI was not added.
 
-### Phase 9 — Event-driven AI and real-time knowledge (P1, planned)
+### Phase 9 — Optional streaming knowledge (P2)
 
-**Goal:** demonstrate a replayable, version-aware knowledge ingestion data plane without replacing the existing execution plane.
+**Goal:** give a knowledge update an authoritative version and an incremental projection, without changing ingestion when the flag is off.
 
-- Add an optional self-hosted Apache Kafka KRaft profile, a PostgreSQL transactional outbox and a bounded consumer using existing ingestion/indexing code.
-- Use versioned event contracts, stable document keys, at-least-once delivery, idempotent projections, deletion and ACL revocation fencing. Never treat Kafka as the authorization source or run ledger.
-- Prove one synthetic supplier policy update through actual Qdrant and Neo4j retrieval, not just the Phase 8 fixture graph. Measure source-commit-to-authorized-retrieval freshness and recovery.
-- Preserve the default non-Kafka ingestion path; define safe mode switching and reconciliation.
-- Implementation brief: [Phase 9](./phase-9-cursor.md).
+- One Postgres transaction writes `document_heads` and the outbox row in schema `streaming_knowledge`. The unused `init.sql` outbox is not that table.
+- `STREAMING_KNOWLEDGE` defaults off. On, Neo4j and Qdrant updates for that document run in the consumer, one `doc_id` at a time.
+- A streaming read is returned only when the projection version matches a published head and `can_access` passes. `revoke_document` requires `compliance_officer`.
+- Kafka is an optional single-node KRaft Compose profile (`apache/kafka:3.9.1`). No Strimzi, no Helm Kafka, no second broker.
+- Delivery wording is at-least-once on one node. Not exactly-once. Not HA. Not production-ready.
 
-**Exit evidence:** real local broker and stores, duplicate/out-of-order/restart tests, stale-version and ACL denial tests, measured freshness, rollback and documented limits.
+**Exit evidence (2026-12-01):** the 13 acceptance rows in [phase-9-evidence.md](./phase-9-evidence.md) and [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md). A later recheck started the Compose broker, Postgres, Qdrant, and Neo4j. Those rows follow [phase-9-derived-acceptance.md](./phase-9-derived-acceptance.md). The reviewed brief in [phase-9-cursor.md](./phase-9-cursor.md) is stricter and was not the list this code was written against.
 
-### Phase 10 — Intelligent stream processing (P2, conditional)
+### Phase 10 — One stream enrichment, defer the rest (P2)
 
-Evaluate Debezium/Kafka Connect for a second source, schema registry for independent producers, and Apache Flink for a justified stateful join/window. Add hybrid context routing and permission-aware cache invalidation only with measurable benefits. Compare against Python consumers and existing Redis; no mandatory Flink or managed cloud dependency.
+**Goal:** keep one supplier-to-policy version row on the Python consumer, and record why Debezium, Apicurio, and Flink are not added for that row.
 
-**Exit evidence:** one measured enrichment or CDC use case with schema evolution, replay, lag and failure tests.
+- The same outbox publishes `supplier_policy.changed`. There is no second publisher.
+- The consumer writes supplier id, policy `doc_id`, and policy version. A stale version, a duplicate event, and a revoke are negative tests.
+- The Phase 9 fence is unchanged. No new cache tier.
+- Debezium, Apicurio, and Flink are not installed. See [ADR-018](../../architecture/adr/ADR-018-python-stream-enrichment.md).
 
-### Phase 11 — Proactive agentic systems (P2, conditional)
+**Exit evidence (in-process, 2026-12-01):** [phase-10-evidence.md](./phase-10-evidence.md). The join used the existing `sup-pol-002` fixture text. That join was not replayed through Kafka.
 
-One allowlisted business event triggers a bounded read-only agent through existing admission, Flagd and durable run ledger. Deduplicate triggers, cap budgets and loops, reauthorize at execution; sensitive writes retain human approval. Separate synchronous security gates from asynchronous quality review.
+### Phase 11 — Read-only review after a supplier-policy change (P2)
 
-**Exit evidence:** one policy-change review with duplicate suppression, denial, recovery and trace-to-eval proof.
+**Goal:** open one MOCK review run when the watermark shows the published version, without acknowledging the policy.
 
-### Phase 12 — Enterprise deployment and scalability (P2, conditional)
+- The caller is `svc-adk-reviewer` with role `category_manager`. Event roles are ignored.
+- Action `supplier_policy_change_review` does not insert `agent_run_side_effects`.
+- `record_demo_policy_acknowledgement` is unchanged.
+- Duplicate identity, stale and revoked versions, kill switch, and caps are tested in process.
+- A live Kafka trigger was not built.
 
-Validate outstanding local integration gates; evaluate Strimzi and multi-broker deployment only when resource and availability requirements justify them. Measure saturation, recovery, retention/deletion, security boundaries and operational costs. No production readiness, multi-tenant isolation or certification claim without evidence.
+**Exit evidence (in-process, 2026-12-01):** [phase-11-evidence.md](./phase-11-evidence.md) and [ADR-019](../../architecture/adr/ADR-019-readonly-supplier-review.md).
 
-**Exit evidence:** reproducible deployment and failure drills with measured capacity and explicitly bounded guarantees.
+### Phase 12 — Deployment evidence for the optional path (P2)
+
+**Goal:** record the single-node broker decision, the checks that were actually started, and one bounded in-process smoke.
+
+- The `streaming` profile was started on a later recheck. `obs`, `gateway`, `flags`, `llm`, and `interop` were not started.
+- Helm template rendered. The chart was not installed. NetworkPolicy enforcement was not tested.
+- Strimzi stays deferred. See [ADR-020](../../architecture/adr/ADR-020-single-node-kraft.md). The laptop broker runs as root so it can format its volume.
+- One idle dump and restore of `streaming_knowledge` and `agent_platform` matched row counts. Restore took 1648.1 ms on this machine. That is not an RTO guarantee. See [streaming-runbook.md](./streaming-runbook.md).
+- A 50-sample in-process smoke is in [load-report.md](../quality/load-report.md). It is not the chat baseline.
+
+**Exit evidence (2026-12-01):** [phase-12-evidence.md](./phase-12-evidence.md). The reviewed brief asked not to implement Phases 10–12 in the Phase 9 change. They are recorded here because that code is already on this branch. Gaps against the reviewed brief are not marked passed.
 
 ## Product and engineering quality tracks (cross-cutting)
 

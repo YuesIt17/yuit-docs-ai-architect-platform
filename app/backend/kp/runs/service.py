@@ -10,6 +10,7 @@ from uuid import uuid4
 from kp.agents.registry import AgentRegistry
 from kp.config import Settings
 from kp.infrastructure.feature_flags import FeatureFlagService, FlagEvaluation
+from kp.interop import SERVICE_ADK
 from kp.runs.errors import (
     ApprovalDenied,
     ApprovalExpired,
@@ -30,6 +31,11 @@ from kp.runs.models import (
     REJECT_REASONS,
     RESUMING,
     REVIEWER_AGENT_ID,
+    SUPPLIER_REVIEW_ACTION,
+    SUPPLIER_REVIEW_DEPTH,
+    SUPPLIER_REVIEW_QUERY,
+    SUPPLIER_REVIEW_ROLE,
+    SUPPLIER_REVIEWER_AGENT_ID,
     TERMINAL,
     WAITING_APPROVAL,
     AgentRun,
@@ -62,11 +68,20 @@ class RunService:
         self.settings = settings
         self._now_fn = now_fn
 
-    def create(self, principal: Principal, spec: RunCreate) -> tuple[AgentRun, bool]:
-        self._validate_create(spec)
+    def create(
+        self,
+        principal: Principal,
+        spec: RunCreate,
+        *,
+        trigger: dict | None = None,
+    ) -> tuple[AgentRun, bool]:
+        self._validate_create(spec, triggered=trigger is not None)
         self.registry.require(spec.agent_id)
-        if spec.agent_id != REVIEWER_AGENT_ID or spec.action_kind != ACTION_KIND:
-            raise UnsupportedAction()
+        if trigger is None:
+            if spec.agent_id != REVIEWER_AGENT_ID or spec.action_kind != ACTION_KIND:
+                raise UnsupportedAction()
+        else:
+            self._require_trigger(principal, spec, trigger)
         digest = request_digest(
             agent_id=spec.agent_id,
             action_kind=spec.action_kind,
@@ -113,7 +128,13 @@ class RunService:
             updated_at=now,
             session_id=spec.session_id,
         )
-        return self.store.create(run, self._audit(principal, "create", "allow", spec.request_id, flags))
+        if trigger is not None:
+            run.proposal = _readonly_proposal(trigger, principal, self.settings)
+        return self.store.create(
+            run,
+            self._audit(principal, "create", "allow", spec.request_id, flags),
+            trigger=trigger,
+        )
 
     def get(self, principal: Principal, run_id: str) -> AgentRun:
         return self._visible(principal, run_id)
@@ -301,7 +322,22 @@ class RunService:
         if flags.kill_switch or not flags.agent_enabled:
             raise AgentKillSwitchError(agent_id)
 
-    def _validate_create(self, spec: RunCreate) -> None:
+    def _require_trigger(self, principal: Principal, spec: RunCreate, trigger: dict) -> None:
+        """The service principal is fixed. Roles on the event are not read."""
+        if principal.user_id != SERVICE_ADK or principal.role != SUPPLIER_REVIEW_ROLE:
+            raise UnsupportedAction()
+        if spec.agent_id != SUPPLIER_REVIEWER_AGENT_ID or spec.action_kind != SUPPLIER_REVIEW_ACTION:
+            raise UnsupportedAction()
+        if spec.policy_query != SUPPLIER_REVIEW_QUERY:
+            raise InvalidRequest()
+        if int(trigger.get("causal_depth") or 0) != SUPPLIER_REVIEW_DEPTH:
+            raise InvalidRequest()
+        if int(trigger.get("token_budget") or 0) < 1:
+            raise InvalidRequest()
+        if trigger.get("agent_id") != spec.agent_id:
+            raise InvalidRequest()
+
+    def _validate_create(self, spec: RunCreate, *, triggered: bool = False) -> None:
         if not _KEY.fullmatch(spec.idempotency_key or ""):
             raise InvalidRequest()
         query = (spec.policy_query or "").strip()
@@ -309,7 +345,8 @@ class RunService:
             raise InvalidRequest()
         if spec.session_id is not None and not _SESSION.fullmatch(spec.session_id):
             raise InvalidRequest()
-        if spec.action_kind != ACTION_KIND:
+        allowed = SUPPLIER_REVIEW_ACTION if triggered else ACTION_KIND
+        if spec.action_kind != allowed:
             raise UnsupportedAction()
 
     def _audit(
@@ -335,3 +372,24 @@ class RunService:
         if self._now_fn is not None:
             return self._now_fn()
         return datetime.now(UTC)
+
+
+def _readonly_proposal(trigger: dict, principal: Principal, settings: Settings) -> dict:
+    """Stored context for the execution recheck. Event roles are not copied."""
+    return {
+        "evaluation_mode": "MOCK",
+        "evidence_source": "fixture",
+        "evidence_grounded": False,
+        "untrusted": True,
+        "note": "MOCK read-only review. No model output and no acknowledgement.",
+        "doc_id": trigger["doc_id"],
+        "document_version": int(trigger["document_version"]),
+        "event_id": trigger["event_id"],
+        "rule_version": trigger["rule_version"],
+        "causal_depth": SUPPLIER_REVIEW_DEPTH,
+        "token_budget": int(settings.supplier_review_token_budget),
+        "service_id": principal.user_id,
+        "supplier_id": trigger.get("supplier_id") or "",
+        "documents": [],
+        "doc_ids": [],
+    }

@@ -69,7 +69,7 @@ flowchart LR
 
 ## Why not add more infrastructure now?
 
-No demonstrated need for Temporal, a dedicated operator, cross-region quorum, Kafka or a distributed registry. The current Postgres lease + idempotent database-side effect meets the **single simulated action**. External effects will demand a different delivery contract (idempotency at destination, outbox or compensation) and an explicit ADR.
+No demonstrated need for Temporal, a dedicated operator, cross-region quorum, or a distributed registry. Phase 9 adds an optional single-node Kafka path (ADR-017): it is off by default, it is not HA, and the default ingest path is still the inline write-through. Phase 10 keeps one supplier-policy join on the Python consumer and does not add Debezium, Apicurio, or Flink (ADR-018). Phase 11 can open one MOCK read-only review from that join without changing the acknowledgement side effect (ADR-019). Phase 12 keeps the optional broker on one KRaft node and does not claim a measured backup (ADR-020). The current Postgres lease + idempotent database-side effect still meets the **single simulated acknowledgement**. External effects outside that ledger still need their own delivery contract.
 
 ## Canonical architecture references
 

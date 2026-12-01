@@ -22,7 +22,7 @@ MIRROR_MAX_LEN = 100_000
 _MIRROR_BLOCK_MS = 5000
 
 
-def ingest_one(store, item: IngestDocument, *, strict: bool = False) -> DocumentNode:
+def ingest_one(store, item: IngestDocument, *, strict: bool = False, publisher=None) -> DocumentNode:
     doc = DocumentNode(
         doc_id=item.doc_id,
         title=item.title,
@@ -31,6 +31,9 @@ def ingest_one(store, item: IngestDocument, *, strict: bool = False) -> Document
         allowed_roles=item.allowed_roles,
         text=item.text,
     )
+    if publisher is not None:
+        publisher.publish_document(doc)
+        return doc
     store.upsert_document(doc, raise_on_live_error=strict)
     for entity in item.entities:
         store.upsert_entity(entity.name, entity.type, [doc.doc_id])
@@ -47,7 +50,9 @@ def finished_status(ingested: int, failed: list[dict[str, str]]) -> dict[str, An
     }
 
 
-def run_celery_ingest(store, redis_client, job_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
+def run_celery_ingest(
+    store, redis_client, job_id: str, documents: list[dict[str, Any]], publisher=None
+) -> dict[str, Any]:
     """Task body for the Celery worker."""
     write_status(redis_client, job_id, {"status": "running", "result": None})
     ingested = 0
@@ -55,7 +60,7 @@ def run_celery_ingest(store, redis_client, job_id: str, documents: list[dict[str
     for raw in documents:
         item = IngestDocument.model_validate(raw)
         try:
-            ingest_one(store, item, strict=True)
+            ingest_one(store, item, strict=True, publisher=publisher)
             redis_client.xadd(MIRROR_STREAM, {"doc": item.model_dump_json()}, maxlen=MIRROR_MAX_LEN, approximate=True)
             ingested += 1
         except Exception as exc:  # One bad document must not abort a long catalog load.
@@ -76,8 +81,9 @@ class InlineJobQueue:
     Not in a thread: retrieval iterates the same in-memory dicts this writes to.
     """
 
-    def __init__(self, store):
+    def __init__(self, store, publisher=None):
         self.store = store
+        self.publisher = publisher
         self._tasks: set[asyncio.Task] = set()
 
     async def submit(self, request: IngestRequest) -> str:
@@ -94,7 +100,7 @@ class InlineJobQueue:
         failed: list[dict[str, str]] = []
         for item in request.documents:
             try:
-                ingest_one(self.store, item, strict=True)
+                ingest_one(self.store, item, strict=True, publisher=self.publisher)
                 ingested += 1
             except Exception as exc:  # Same contract as the Celery path.
                 failed.append({"doc_id": item.doc_id, "error": exc.__class__.__name__})

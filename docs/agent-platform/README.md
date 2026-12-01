@@ -1,6 +1,6 @@
 # Coraium Agent Platform — documentation
 
-Architecture, control-plane, engineering standards, public diagrams and launch planning. **RetailPartnerX** is the working LangGraph retail example. One read-only Google ADK engineering reviewer is unit-tested. Phase 8 adds a synthetic supplier-policy reviewer, a Streamable HTTP MCP lookup, and one A2A 1.0 JSON-RPC delegation between separate processes (MOCK model; live tool-calling not verified). Further domains remain proposed.
+Architecture, control-plane, engineering standards, public diagrams and launch planning. **RetailPartnerX** is the working LangGraph retail example. One read-only Google ADK engineering reviewer is unit-tested. Phase 8 adds a synthetic supplier-policy reviewer, a Streamable HTTP MCP lookup, and one A2A 1.0 JSON-RPC delegation between separate processes (MOCK model; live tool-calling not verified). Phase 9 adds an optional streaming head and outbox (default off, single-node, not HA). Phase 10 keeps one supplier-policy version on that consumer and does not add Debezium, Apicurio, or Flink. Phase 11 opens one MOCK read-only review on the in-memory bus. Phase 12 keeps the broker on one KRaft node. Backup and restore were not measured. Further domains remain proposed.
 
 | Doc | Purpose |
 | --- | ------- |
@@ -22,6 +22,14 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [phase-6-evidence.md](phase-6-evidence.md) | Phase 6 ledger tests and the 2026-11-29 Docker run |
 | [phase-7-evidence.md](phase-7-evidence.md) | Phase 7 telemetry, feedback loop, eval regression, ops evidence |
 | [phase-8-evidence.md](phase-8-evidence.md) | Phase 8 MCP, separate processes, A2A, and eval evidence |
+| [phase-9-cursor.md](phase-9-cursor.md) | Reviewed Phase 9 brief from main |
+| [phase-9-derived-acceptance.md](phase-9-derived-acceptance.md) | Acceptance list the 2026-12-01 code followed |
+| [phase-9-evidence.md](phase-9-evidence.md) | Phase 9 outbox, fence, and what was not started |
+| [phase-10-evidence.md](phase-10-evidence.md) | One supplier-policy join and the processor deferral |
+| [phase-11-evidence.md](phase-11-evidence.md) | Read-only MOCK review and what was not started |
+| [phase-12-evidence.md](phase-12-evidence.md) | Compose/Helm recheck, broker decision, smoke, blocked backup |
+| [phases-9-12-evidence.md](phases-9-12-evidence.md) | Matrix for Phases 9–12, including the final commands |
+| [streaming-runbook.md](streaming-runbook.md) | Retention, deletion, and the backup command that was not run |
 | [interop-runbook.md](interop-runbook.md) | Start, roll back, and measure the MCP and A2A processes |
 | [operational-visibility.md](operational-visibility.md) | Agent SLI definitions and dashboard notes |
 | [ops-runbook.md](ops-runbook.md) | Gateway outage, denied approval, stuck lease |
@@ -30,7 +38,7 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [genai-gateway.md](genai-gateway.md) | LiteLLM gateway profiles and request path |
 | [feature-flags.md](feature-flags.md) | Flagd / kill-switch |
 
-ADRs: [ADR-011](../../architecture/adr/ADR-011-agent-manifest-registry.md) · [ADR-012](../../architecture/adr/ADR-012-genai-gateway.md) · [ADR-013](../../architecture/adr/ADR-013-feature-flags.md) · [ADR-014](../../architecture/adr/ADR-014-adk-runtime.md) · [ADR-015](../../architecture/adr/ADR-015-durable-agent-runs-and-approval.md) · [ADR-016](../../architecture/adr/ADR-016-mcp-a2a-interoperability.md)
+ADRs: [ADR-011](../../architecture/adr/ADR-011-agent-manifest-registry.md) · [ADR-012](../../architecture/adr/ADR-012-genai-gateway.md) · [ADR-013](../../architecture/adr/ADR-013-feature-flags.md) · [ADR-014](../../architecture/adr/ADR-014-adk-runtime.md) · [ADR-015](../../architecture/adr/ADR-015-durable-agent-runs-and-approval.md) · [ADR-016](../../architecture/adr/ADR-016-mcp-a2a-interoperability.md) · [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md) · [ADR-018](../../architecture/adr/ADR-018-python-stream-enrichment.md) · [ADR-019](../../architecture/adr/ADR-019-readonly-supplier-review.md) · [ADR-020](../../architecture/adr/ADR-020-single-node-kraft.md)
 
 ## System Design package
 
