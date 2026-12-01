@@ -177,6 +177,17 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 
 **Exit evidence (in-process, 2026-12-01):** the 13 acceptance rows in [phase-9-evidence.md](./phase-9-evidence.md) and [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md). The local Docker daemon was down, so the broker, Qdrant, and Neo4j were not started. The spec was derived in [phase-9-cursor.md](./phase-9-cursor.md) because the roadmap previously stopped at Phase 8.
 
+### Phase 10 — One stream enrichment, defer the rest (P2)
+
+**Goal:** keep one supplier-to-policy version row on the Python consumer, and record why Debezium, Apicurio, and Flink are not added for that row.
+
+- The same outbox publishes `supplier_policy.changed`. There is no second publisher.
+- The consumer writes supplier id, policy `doc_id`, and policy version. A stale version, a duplicate event, and a revoke are negative tests.
+- The Phase 9 fence is unchanged. No new cache tier.
+- Debezium, Apicurio, and Flink are not installed. See [ADR-018](../../architecture/adr/ADR-018-python-stream-enrichment.md).
+
+**Exit evidence (in-process, 2026-12-01):** [phase-10-evidence.md](./phase-10-evidence.md). The join used the existing `sup-pol-002` fixture text. Live Kafka was still not started.
+
 ## Product and engineering quality tracks (cross-cutting)
 
 These are **not competing phases**: apply them as relevant to each P0/P1 capability. Refer to the [capability map](./capabilities.md) for current evidence and gaps.

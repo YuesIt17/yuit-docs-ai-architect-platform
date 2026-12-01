@@ -150,6 +150,13 @@ class MemoryStreamingStore:
         with self._lock:
             return self._heads.get(doc_id)
 
+    def revoke_links_for_document(self, doc_id: str, version: int) -> None:
+        with self._lock:
+            for link in self._links.values():
+                if link["doc_id"] == doc_id and int(version) >= int(link["policy_version"]):
+                    link["status"] = "revoked"
+                    link["policy_version"] = int(version)
+
     def claim_unpublished(self, limit: int) -> list[dict[str, Any]]:
         with self._lock:
             rows = [row["payload"] for row in self._outbox if row["published_at"] is None]
@@ -316,6 +323,19 @@ class PostgresStreamingStore:
             if fail_after_stage:
                 raise RuntimeError("injected")
         return head, event
+
+    def revoke_links_for_document(self, doc_id: str, version: int) -> None:
+        self.ensure()
+        with self._pool.connection() as conn:
+            conn.execute(
+                """
+                UPDATE streaming_knowledge.supplier_policy_links
+                SET status = 'revoked', policy_version = %s, updated_at = now()
+                WHERE doc_id = %s AND policy_version <= %s
+                """,
+                (version, doc_id, version),
+            )
+            conn.commit()
 
     def get_head(self, doc_id: str) -> DocumentHead | None:
         self.ensure()
@@ -498,7 +518,8 @@ class PostgresStreamingStore:
         with self._pool.connection() as conn:
             conn.execute(
                 """
-                TRUNCATE streaming_knowledge.quarantine,
+                TRUNCATE streaming_knowledge.supplier_policy_links,
+                         streaming_knowledge.quarantine,
                          streaming_knowledge.applied_events,
                          streaming_knowledge.consumer_offsets,
                          streaming_knowledge.outbox,

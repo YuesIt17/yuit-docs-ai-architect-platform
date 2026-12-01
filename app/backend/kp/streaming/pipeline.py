@@ -11,6 +11,7 @@ from kp.security.rbac import Principal
 from kp.streaming.bounds import Bounds
 from kp.streaming.bus import InMemoryBus, KafkaBus
 from kp.streaming.consumer import Consumer
+from kp.streaming.enrich import project_supplier
 from kp.streaming.events import IncompatibleEvent, validate_event
 from kp.streaming.fence import VersionedCache, authorize_streaming_read, streaming_cache_key
 from kp.streaming.projection import IncrementalProjection
@@ -41,6 +42,7 @@ class KnowledgeStream:
         self.clock = clock or time.monotonic
         self.relay = Relay(self.store, self.bus, self.bounds, clock=self.clock)
         self.consumer = Consumer(self.store, self.projection, self.bounds, clock=self.clock)
+        self.consumer.set_supplier_handler(lambda event: project_supplier(self.store, event))
         self.cache = VersionedCache()
 
     def publish_document(

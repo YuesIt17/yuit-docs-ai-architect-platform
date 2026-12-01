@@ -69,7 +69,7 @@ flowchart LR
 
 ## Why not add more infrastructure now?
 
-No demonstrated need for Temporal, a dedicated operator, cross-region quorum, or a distributed registry. Phase 9 adds an optional single-node Kafka path (ADR-017): it is off by default, it is not HA, and the default ingest path is still the inline write-through. The current Postgres lease + idempotent database-side effect still meets the **single simulated acknowledgement**. External effects outside that ledger still need their own delivery contract.
+No demonstrated need for Temporal, a dedicated operator, cross-region quorum, or a distributed registry. Phase 9 adds an optional single-node Kafka path (ADR-017): it is off by default, it is not HA, and the default ingest path is still the inline write-through. Phase 10 keeps one supplier-policy join on the Python consumer and does not add Debezium, Apicurio, or Flink (ADR-018). The current Postgres lease + idempotent database-side effect still meets the **single simulated acknowledgement**. External effects outside that ledger still need their own delivery contract.
 
 ## Canonical architecture references
 
