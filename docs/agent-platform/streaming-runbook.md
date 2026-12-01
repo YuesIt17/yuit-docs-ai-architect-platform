@@ -27,11 +27,11 @@ This runbook is for the optional single-node path. It is not a production recove
 
 ## Retention
 
-Kafka log retention and Postgres backup retention were not configured or measured in the 2026-12-01 run. The Compose broker is one KRaft node with a local volume `streaming_kafka`. There is no second replica.
+Kafka log retention and Postgres backup retention were not configured. The Compose broker is one KRaft node with volume `streaming_kafka`. There is no second replica. The service runs as root (`user: "0:0"`) because `appuser` cannot format that volume and the image cannot drop privileges afterwards.
 
 ## Backup and restore
 
-Not run on 2026-12-01. The Docker daemon was down (`docker info` could not open `npipe:////./pipe/dockerDesktopLinuxEngine`). Do not treat the following as measured RPO or RTO.
+A later recheck on 2026-12-01 ran this against the idle Compose database. Dump 1482.8 ms, drop 1027.5 ms, restore 1648.1 ms. Row counts matched (1 head, 1 outbox, 0 triggers, 6 runs). The database was idle, so that restore time is not an RTO guarantee and there is no measured recovery-point window.
 
 ```powershell
 docker info

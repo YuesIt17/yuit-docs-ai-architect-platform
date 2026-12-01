@@ -65,10 +65,10 @@ docker compose -f app/infra/docker-compose.yml --profile streaming up knowledge-
 
 | Item | Status |
 | --- | --- |
-| Local Kafka broker round trip | BLOCKED (`docker info` failed; `aiokafka` extra did not install) |
-| Local Postgres streaming schema | BLOCKED (`TEST_POSTGRES_DSN` unset; Docker down) |
-| Live Qdrant incremental apply | BLOCKED |
-| Live Neo4j incremental apply | BLOCKED |
+| Local Kafka broker round trip | PASS on a later recheck. Compose `kafka` on `127.0.0.1:9094`, image `apache/kafka:3.9.1`. `tests/test_phase9_kafka.py` passed in `python:3.12-slim` on network `retailpartnerx-kp_data` with `TEST_KAFKA_BOOTSTRAP=kafka:9092` (1 passed, 9.60s). The host venv is still Python 3.14.6 and still cannot build `aiokafka`. |
+| Local Postgres streaming schema | PASS on a later recheck. `TEST_POSTGRES_DSN=postgresql://kp:kp@127.0.0.1:54328/knowledge`. `tests/test_phase9_postgres.py` and `tests/test_agent_runs_postgres.py`: 9 passed, 7.69s. |
+| Live Qdrant incremental apply | PASS on a later recheck. Container `qdrant/qdrant:v1.13.2-unprivileged` on `127.0.0.1:6333`. One `doc_id` updated, the other left in place, then the first revoked. Client 1.20.0 warned it is ahead of server 1.13.2. `NO_PROXY` had to include `127.0.0.1` or httpx returned 502. |
+| Live Neo4j incremental apply | PASS on the same recheck. Container `neo4j:5.26-community`, Bolt `127.0.0.1:7687`. `live-b` stayed `beta` after `live-a` was revised and then deleted. |
 | Phase 4 live LiteLLM + Ollama + Flagd | BLOCKED (unchanged) |
 | Phase 5 live ADK model tool-calling | NOT_VERIFIED |
 | Phase 6 Compose restart drill | BLOCKED (Docker down) |

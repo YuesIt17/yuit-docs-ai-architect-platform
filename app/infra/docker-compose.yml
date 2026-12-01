@@ -275,6 +275,10 @@ services:
   kafka:
     image: apache/kafka:3.9.1
     profiles: ["streaming"]
+    # The named volume is root-owned. The image user appuser cannot format it,
+    # and this image's BusyBox su/setpriv cannot drop back to uid 1000.
+    # The laptop broker therefore runs as root. This is not a hardened deployment.
+    user: "0:0"
     ports:
       - "9094:9094"
     environment:

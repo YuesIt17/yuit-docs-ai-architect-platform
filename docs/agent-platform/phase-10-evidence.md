@@ -26,7 +26,7 @@ The Phase 9 fence is unchanged. This slice adds no cache tier.
 | Replay of the outbox matches the live link | PASS |
 | `debezium`, `apicurio`, and `flink` absent from `pyproject.toml` | PASS |
 
-Postgres apply of migration 002: **BLOCKED** (`TEST_POSTGRES_DSN` unset). Live Kafka: **BLOCKED** (Docker down; local `aiokafka` extra did not build, same as Phase 9).
+Postgres apply of migration 002: the later recheck created `streaming_knowledge.supplier_policy_links` (the backup drill dropped and restored it). The supplier join itself was not replayed through Kafka. The broker round trip is the Phase 9 publish/poll test only.
 
 ## Measured Python path
 

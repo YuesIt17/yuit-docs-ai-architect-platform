@@ -20,10 +20,10 @@ The streaming flag defaults off. Kafka is an optional single-node KRaft profile.
 | Milestone | Result | Evidence |
 | --- | --- | --- |
 | 0 baseline | PASS for local ruff, pytest, eval, and architecture tests before the streaming code. Docker **BLOCKED** | [phase-9-cursor.md](./phase-9-cursor.md) |
-| 9 streaming knowledge | PASS in process for the 13 acceptance rows. Postgres schema, Kafka, Qdrant, and Neo4j **BLOCKED** | [phase-9-evidence.md](./phase-9-evidence.md), [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md) |
-| 10 one join | PASS in process. Debezium, Apicurio, and Flink not installed. Live Kafka **BLOCKED** | [phase-10-evidence.md](./phase-10-evidence.md), [ADR-018](../../architecture/adr/ADR-018-python-stream-enrichment.md) |
-| 11 read-only review | PASS in process on the memory ledger. MOCK model. Live Kafka trigger not built. Postgres trigger table **BLOCKED** locally | [phase-11-evidence.md](./phase-11-evidence.md), [ADR-019](../../architecture/adr/ADR-019-readonly-supplier-review.md) |
-| 12 deployment evidence | Compose file parsed, Helm template exit 0, in-process smoke recorded. Daemon **BLOCKED**, so profiles were not started and backup/restore was not run. RPO/RTO not measured. Strimzi deferred | [phase-12-evidence.md](./phase-12-evidence.md), [ADR-020](../../architecture/adr/ADR-020-single-node-kraft.md) |
+| 9 streaming knowledge | PASS in process for the 13 acceptance rows. Later recheck: Postgres tests, one Kafka publish/poll, and one live Qdrant/Neo4j apply also passed. See the recheck notes in the phase evidence. | [phase-9-evidence.md](./phase-9-evidence.md), [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md) |
+| 10 one join | PASS in process. Debezium, Apicurio, and Flink not installed. The supplier join was not replayed through Kafka. | [phase-10-evidence.md](./phase-10-evidence.md), [ADR-018](../../architecture/adr/ADR-018-python-stream-enrichment.md) |
+| 11 read-only review | PASS in process on the memory ledger. MOCK model. `agent_run_triggers` exists in Postgres with 0 rows. A Kafka-driven review was not started. | [phase-11-evidence.md](./phase-11-evidence.md), [ADR-019](../../architecture/adr/ADR-019-readonly-supplier-review.md) |
+| 12 deployment evidence | `streaming` profile started. Idle dump/restore of both schemas matched row counts (restore 1648.1 ms, not a guarantee). Other Compose profiles were not started. Strimzi deferred. The broker process runs as root so it can format the volume. | [phase-12-evidence.md](./phase-12-evidence.md), [ADR-020](../../architecture/adr/ADR-020-single-node-kraft.md) |
 | Final journey | PASS. See below | `tests/test_phases_9_12_journey.py` |
 
 ## Final commands
@@ -75,10 +75,10 @@ Debezium, Apicurio, Flink, and Strimzi are not dependencies. Licenses are Apache
 
 | Item | Status |
 | --- | --- |
-| Local Kafka round trip | BLOCKED |
-| Local Postgres streaming schema and trigger table | BLOCKED |
-| Live Qdrant and Neo4j incremental apply | BLOCKED |
-| Backup/restore, RPO, RTO | BLOCKED / not measured |
+| Local Kafka round trip | PASS. One event, Python 3.12 container, Compose broker. Not the Phase 11 trigger. |
+| Local Postgres streaming schema and trigger table | PASS. Port 54328. Trigger table present, 0 rows. |
+| Live Qdrant and Neo4j incremental apply | PASS. One document revised, a second left in place, then the first revoked. |
+| Backup/restore | PASS for one idle dump and restore. Dump 1482.8 ms, restore 1648.1 ms. Not an RPO or RTO guarantee. |
 | NetworkPolicy enforcement | NOT_VERIFIED |
 | Phase 4 live LiteLLM + Ollama + Flagd | BLOCKED |
 | Phase 5 live ADK model tool-calling | NOT_VERIFIED |
@@ -86,9 +86,9 @@ Debezium, Apicurio, Flink, and Strimzi are not dependencies. Licenses are Apache
 | Live Grafana | BLOCKED |
 | Compose interop processes and Helm install | NOT_VERIFIED. Helm template only |
 | vLLM GPU | NOT_VERIFIED |
-| This change on Python 3.12 | NOT_VERIFIED |
+| This change on Python 3.12 | CI job `backend` on pull request 21: 295 passed. The local Kafka test also ran in `python:3.12-slim`. The laptop venv remains 3.14.6. |
 | Local `uv sync --extra streaming` | BLOCKED. `aiokafka==0.12.0` did not build on this machine (MSVC 14.0 missing). `uv lock --check` passed |
 
 ## Rollback
 
-`STREAMING_KNOWLEDGE` defaults off, which leaves ingest on the write-through path. Dropping the optional schemas still requires `STREAMING_MIGRATION_DOWN=1` or `AGENT_RUN_MIGRATION_DOWN=1`. Those drops were not run.
+`STREAMING_KNOWLEDGE` defaults off, which leaves ingest on the write-through path. The backup drill dropped `streaming_knowledge` and `agent_platform` with `DROP SCHEMA ... CASCADE` and restored them from `pg_dump`. The env-gated down migrations were not used.

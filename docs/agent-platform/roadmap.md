@@ -175,7 +175,7 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 - Kafka is an optional single-node KRaft Compose profile (`apache/kafka:3.9.1`). No Strimzi, no Helm Kafka, no second broker.
 - Delivery wording is at-least-once on one node. Not exactly-once. Not HA. Not production-ready.
 
-**Exit evidence (in-process, 2026-12-01):** the 13 acceptance rows in [phase-9-evidence.md](./phase-9-evidence.md) and [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md). The local Docker daemon was down, so the broker, Qdrant, and Neo4j were not started. The spec was derived in [phase-9-cursor.md](./phase-9-cursor.md) because the roadmap previously stopped at Phase 8.
+**Exit evidence (2026-12-01):** the 13 acceptance rows in [phase-9-evidence.md](./phase-9-evidence.md) and [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md). A later recheck started the Compose broker, Postgres, Qdrant, and Neo4j. The spec was derived in [phase-9-cursor.md](./phase-9-cursor.md) because the roadmap previously stopped at Phase 8.
 
 ### Phase 10 — One stream enrichment, defer the rest (P2)
 
@@ -186,7 +186,7 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 - The Phase 9 fence is unchanged. No new cache tier.
 - Debezium, Apicurio, and Flink are not installed. See [ADR-018](../../architecture/adr/ADR-018-python-stream-enrichment.md).
 
-**Exit evidence (in-process, 2026-12-01):** [phase-10-evidence.md](./phase-10-evidence.md). The join used the existing `sup-pol-002` fixture text. Live Kafka was still not started.
+**Exit evidence (in-process, 2026-12-01):** [phase-10-evidence.md](./phase-10-evidence.md). The join used the existing `sup-pol-002` fixture text. That join was not replayed through Kafka.
 
 ### Phase 11 — Read-only review after a supplier-policy change (P2)
 
@@ -202,12 +202,12 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 
 ### Phase 12 — Deployment evidence for the optional path (P2)
 
-**Goal:** record the single-node broker decision, the checks that could not be started, and one bounded in-process smoke.
+**Goal:** record the single-node broker decision, the checks that were actually started, and one bounded in-process smoke.
 
-- Compose profiles were parsed and not started. The Docker daemon was down.
+- The `streaming` profile was started on a later recheck. `obs`, `gateway`, `flags`, `llm`, and `interop` were not started.
 - Helm template rendered. The chart was not installed. NetworkPolicy enforcement was not tested.
-- Strimzi stays deferred. See [ADR-020](../../architecture/adr/ADR-020-single-node-kraft.md).
-- Backup and restore were not run. RPO and RTO are not measured. See [streaming-runbook.md](./streaming-runbook.md).
+- Strimzi stays deferred. See [ADR-020](../../architecture/adr/ADR-020-single-node-kraft.md). The laptop broker runs as root so it can format its volume.
+- One idle dump and restore of `streaming_knowledge` and `agent_platform` matched row counts. Restore took 1648.1 ms on this machine. That is not an RTO guarantee. See [streaming-runbook.md](./streaming-runbook.md).
 - A 50-sample in-process smoke is in [load-report.md](../quality/load-report.md). It is not the chat baseline.
 
 **Exit evidence (2026-12-01):** [phase-12-evidence.md](./phase-12-evidence.md).

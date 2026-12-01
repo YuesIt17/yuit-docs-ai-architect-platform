@@ -42,8 +42,8 @@ Create audit row uses `user_id` `svc-adk-reviewer`. `correlation_id` is the even
 
 | Item | Status |
 | --- | --- |
-| Live Kafka trigger | BLOCKED. Broker was not verified (`docker info` failed in the Phase 9 run; not retried as healthy). |
-| Postgres `agent_run_triggers` apply | BLOCKED locally (`TEST_POSTGRES_DSN` unset). Migration `002_agent_run_triggers.sql` is applied by `PostgresRunStore._migrate` when that store starts. CI has Postgres. This machine did not see CI. |
+| Live Kafka trigger | Not run. The broker round trip published one document event. It did not start a review run from Kafka. |
+| Postgres `agent_run_triggers` apply | Table exists after `tests/test_agent_runs_postgres.py` on `127.0.0.1:54328`. A count during the backup drill returned 0 trigger rows and 6 run rows. |
 | Live model tool-calling | NOT_VERIFIED. Outcome is MOCK. |
 | Python 3.12 | NOT_VERIFIED locally |
 

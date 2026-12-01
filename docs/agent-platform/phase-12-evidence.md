@@ -8,7 +8,7 @@ Windows 10.0.26200 reported by the agent environment. `platform.uname` during th
 
 | Command | Result |
 | --- | --- |
-| `docker info` | **BLOCKED**. Client 29.9.2 responded. The server line was `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine`. Profiles were not started. |
+| `docker info` | First run **BLOCKED** (engine pipe missing). Later recheck: server version 29.9.2. Only the `streaming` profile was started. `obs`, `gateway`, `flags`, `llm`, and `interop` were left stopped on purpose. |
 | `docker compose -f app/infra/docker-compose.yml --profile obs --profile gateway --profile flags --profile llm --profile interop --profile streaming config --quiet` | Exit 0. The file parsed. Compose warned that `INTEROP_SIGNING_KEY` is blank. This does not start containers. |
 | `helm version` | v4.3.0 |
 | `helm template kp app/infra/helm/knowledge-platform -f app/infra/helm/knowledge-platform/values-desktop.yaml` | Exit 0. The render includes NetworkPolicy objects. A search of the render found no Kafka or Strimzi resource. The chart was not installed. Enforcement was not tested. |
@@ -21,9 +21,20 @@ External providers stay opt-in. The blank interop signing key is the compose def
 
 Single-node KRaft stays. Image `apache/kafka:3.9.1`, heap `-Xmx512M -Xms512M`, volume `streaming_kafka`, host listener `127.0.0.1:9094` PLAINTEXT. Strimzi is not installed. See ADR-020.
 
+The first start exited 1: `appuser` could not format the root-owned volume (`AccessDeniedException` on `/tmp/kafka-logs`). The image's BusyBox `setpriv` and `su` cannot drop back to uid 1000, so the laptop service sets `user: "0:0"`. That is a local permission workaround, not a hardened deployment. After that change the broker logged `Kafka Server started`.
+
 ## Backup and restore
 
-**BLOCKED.** The daemon was down, so dump and restore were not run. RPO and RTO are not measured. The command that was not run is in the runbook. In-process only: a read before `drain` was empty (`stopped_consumer_unread` true) and the read after `drain` recovered in **0.021 ms**. That is not a Postgres or broker restart.
+Recheck on the idle Compose database `knowledge` (`postgres:16-alpine`, host port 54328). `pg_dump` of schemas `streaming_knowledge` and `agent_platform`, then `DROP SCHEMA ... CASCADE`, then `psql -f` of that dump.
+
+| Step | Observed |
+| --- | --- |
+| Dump | 1482.8 ms |
+| Drop | 1027.5 ms |
+| Restore | 1648.1 ms |
+| Heads / outbox / triggers / runs before and after | 1 / 1 / 0 / 6 |
+
+The database was idle, so this is not a measured recovery-point window. The restore time is this one idle run on this machine, not an RTO guarantee. The in-process smoke recovery of 0.021 ms is still a memory drain, not this Postgres restore.
 
 ## Streaming smoke
 
