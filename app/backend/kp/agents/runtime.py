@@ -108,8 +108,23 @@ class AdkRuntime:
         return self._sessions
 
 
+class DeterministicRuntime:
+    """Domain products. The entrypoint is a fixed name, never an import of user input."""
+
+    runtime = "deterministic"
+    capabilities = RuntimeCapabilities(invoke=True, stream=False, cancel=False, resume=False)
+
+    async def invoke(self, turn: RuntimeTurn) -> dict[str, Any]:
+        from kp.products.dispatch import run_product
+
+        state = run_product(turn)
+        state["runtime"] = self.runtime
+        return state
+
+
 _LANGGRAPH = LangGraphRuntime()
 _ADK = AdkRuntime()
+_DETERMINISTIC = DeterministicRuntime()
 
 
 def get_runtime(runtime: str) -> AgentRuntimeAdapter:
@@ -117,4 +132,6 @@ def get_runtime(runtime: str) -> AgentRuntimeAdapter:
         return _LANGGRAPH
     if runtime == "adk":
         return _ADK
+    if runtime == "deterministic":
+        return _DETERMINISTIC
     raise AgentRuntimeUnsupportedError("unknown", runtime)

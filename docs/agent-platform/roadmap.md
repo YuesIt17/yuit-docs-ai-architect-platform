@@ -212,6 +212,24 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 
 **Exit evidence (2026-12-01):** [phase-12-evidence.md](./phase-12-evidence.md). The reviewed brief asked not to implement Phases 10–12 in the Phase 9 change. They are recorded here because that code is already on this branch. Gaps against the reviewed brief are not marked passed.
 
+### Phase 13 — Enterprise intelligence (synthetic)
+
+One Northwind Pantry supplier and one product. The report cites the current policy, separates violations, missing evidence, and inconclusive rules, and does not certify compliance. Guest and associate calls are denied. A requested older version does not open a new run.
+
+### Phase 14 — Engineering intelligence (synthetic)
+
+ISSUE-14 in a fixture repository. AutoReview is deterministic. Human approval uses the existing run ledger. The candidate is patch text. Process execution is `NOT_IMPLEMENTED`.
+
+### Phase 15 — Personal intelligence (synthetic)
+
+Nutrition totals, a general activity plan, and allowlisted public-guidance citations. The Food → Fitness journey transfers only an allowlist. Health evidence is a separate call. This is not a medical device.
+
+### Phase 16 — Adoption candidate
+
+An unpublished Python client, an in-process quickstart, contribution and security docs, and a release checklist. No license was chosen. Nothing was tagged or published.
+
+**Exit evidence (2026-12-01, Windows, Python 3.14.6):** [productization-baseline.md](./productization-baseline.md) and [productization-evidence.md](./productization-evidence.md). Python 3.12 was not installed on this machine. Live model and broker gates from earlier phases were not re-run.
+
 ## Product and engineering quality tracks (cross-cutting)
 
 These are **not competing phases**: apply them as relevant to each P0/P1 capability. Refer to the [capability map](./capabilities.md) for current evidence and gaps.

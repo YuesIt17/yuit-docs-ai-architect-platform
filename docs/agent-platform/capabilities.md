@@ -8,7 +8,7 @@ This is the **capability inventory** for Coraium Agent Platform. RetailPartnerX 
 
 | Capability | Existing foundation | Required outcome / gap | Priority |
 | --- | --- | --- | --- |
-| Registry and admission | AgentManifest, in-process registry, API, role checks. GraphRAG invoke admits only `kp.agent.graph:KnowledgeAgent` and builtin `graph_retrieve` / `vector_retrieve` (unit-tested) | Sandbox network and process isolation remain declarative. Durable/replicated registry only if needed | P0 |
+| Registry and admission | AgentManifest, in-process registry, API, role checks. GraphRAG invoke admits only `kp.agent.graph:KnowledgeAgent`. A `deterministic` runtime admits a fixed set of product entrypoints and their builtin tools | Sandbox network and process isolation remain declarative. Domain separation is not tenant isolation. Durable/replicated registry only if needed | P0 |
 | Orchestrator choice | LangGraph GraphRAG plus one in-process Google ADK reviewer (`engineering-policy-reviewer`), unit-tested on MOCK. Live model tool-calling is not verified | No checkpoint portability. ADK streaming, cancel, and resume are not implemented | P1 |
 | Agent tools and interoperability | Retrieval nodes, declarative tool schema, SSE. Engineering reviewer tool `lookup_engineering_policy` (optional MCP, default off). Supplier reviewer tool `delegate_supplier_evidence` (optional A2A, default off). Protocol tests on MOCK. AG-UI not added | Live model tool-calling still not verified. Helm for these processes not verified | P0/P2 |
 | Model gateway | Direct client and LiteLLM profiles, aliases, attribution. Desktop proxy + mock aliases verified. Request-scoped alias and ungrounded outage/mock answers are unit-tested | Live Ollama-primary smoke, measured usage/budget, and a recorded egress check | P0 |
@@ -30,12 +30,12 @@ Source of truth for the intended split and sequence: [multi-domain architecture]
 | Retail GraphRAG (LangGraph) | Existing retail knowledge workflow, ACL-aware retrieval. Unchanged by Phase 8 | The supplier evidence graph is a separate fixture lookup, not this Neo4j graph | P0/P2 |
 | Google ADK Policy/DevSecOps track | Engineering reviewer plus `supplier-policy-evidence-reviewer`, synthetic fixtures, server-side tool denial. Unit-tested on MOCK. An optional ADK process exists. Live model tool-calling not verified | Live LiteLLM tool-calling, and any write or approval action | P1 |
 | LangGraph ↔ ADK over A2A | A2A 1.0 JSON-RPC card, task, artifact, denial, timeout, and cancel tests between two processes. Default off | Live model delegation, Helm, and full tenant isolation remain unverified | P2 |
-| LangGraph Nutrition and Fitness | General retrieval/agent foundations | Synthetic-data end-to-end Food → Nutrition → Fitness with grounded ingredient evidence and safe uncertainty | P2 |
-| LangGraph Health Evidence | General GraphRAG/security foundations only | Educational evidence lookup, citations, safety evals, no diagnosis/treatment | P2 |
+| LangGraph Nutrition and Fitness | Deterministic nutrient table and activity steps inside a small LangGraph graph. Platform runtime name is `deterministic` so the GraphRAG cache is not reused. Synthetic adult profile only | Not a medical diet or a rehabilitation plan. Optional profile storage requires consent and was tested in memory | P2 |
+| LangGraph Health Evidence | Allowlisted public URLs with fixture summaries. Red-flag text routes to emergency guidance before any summary | The public pages were not re-fetched on 2026-12-01. No diagnosis, medication, or treatment. Not a medical device | P2 |
 | Healthcare regulated-data readiness | Closed default, ACL, optional Keycloak/Vault | Separate patient/tenant/purpose/consent boundaries, retention/deletion, legal/privacy/clinical risk gate; FHIR only if needed | Later |
 | ADK Compliance, Approval, Policy Research | Existing general platform controls | Delegate analysis only; deterministic policy decision and trusted approval backend for sensitive actions | P2 |
 
-**Personal Life Assistant** (food, wellness, fitness) and **Enterprise Agent Platform** (retail, governance, possible healthcare later) are product concepts, not currently shipped offerings. Keep health data isolated and never imply regulatory certification.
+**Personal Life Assistant** and **Enterprise evidence** now have synthetic in-process demos. They are not shipped offerings, not tenant isolation, and not regulatory certification. See [productization-evidence.md](./productization-evidence.md).
 
 ## Engineering Intelligence / Agentic SDLC (proposed synthetic reference)
 

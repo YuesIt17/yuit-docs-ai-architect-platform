@@ -6,6 +6,7 @@ import { LabelsPage } from "./pages/LabelsPage";
 import { LlmSettingsPage } from "./pages/LlmSettingsPage";
 import { GraphPage } from "./pages/GraphPage";
 import { OpsPage } from "./pages/OpsPage";
+import { ProductsPage } from "./pages/ProductsPage";
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
             <Route path="llm" element={<LlmSettingsPage />} />
             <Route path="graph" element={<GraphPage />} />
             <Route path="ops" element={<OpsPage />} />
+            <Route path="products" element={<ProductsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

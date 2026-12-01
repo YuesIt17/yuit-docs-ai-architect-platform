@@ -1,0 +1,51 @@
+apiVersion: kp.retailpartnerx/v1
+kind: Agent
+metadata:
+  id: nutrition-assistant
+  version: "1.0.0"
+  display_name: Nutrition Assistant
+  description: >
+    General meal estimates from a synthetic nutrient table. Not a medical diet.
+  labels:
+    tier: product
+    domain: personal
+spec:
+  runtime: deterministic
+  entrypoint: kp.products.personal.nutrition:NutritionAssistant
+  enabled: true
+  skills:
+    - id: meal-estimate
+      description: Sum known foods and keep unknown values unknown
+  tools:
+    - id: nutrition_totals
+      kind: builtin
+      description: Deterministic nutrient arithmetic
+  memory:
+    kind: none
+    backend: memory
+  model:
+    provider_ref: settings
+    alias: chat-default
+    prompt_version_ref: settings
+  guardrails:
+    input: true
+    output: true
+    acl: role_based
+  sandbox:
+    network: deny_egress_except_llm_store
+    tool_allowlist:
+      - nutrition_totals
+    timeout_seconds: 30
+  security:
+    required_roles:
+      - store_associate
+    classifications:
+      - public
+  triggers:
+    - type: api
+      enabled: true
+      path: /v1/agents/nutrition-assistant/invoke
+    - type: a2a
+      enabled: false
+    - type: schedule
+      enabled: false

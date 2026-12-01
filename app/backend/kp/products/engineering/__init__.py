@@ -1,0 +1,1 @@
+"""Synthetic engineering-intelligence workspace."""

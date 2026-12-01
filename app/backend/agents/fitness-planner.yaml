@@ -1,0 +1,51 @@
+apiVersion: kp.retailpartnerx/v1
+kind: Agent
+metadata:
+  id: fitness-planner
+  version: "1.0.0"
+  display_name: Fitness Planner
+  description: >
+    General activity plan from declared constraints. Not rehabilitation.
+  labels:
+    tier: product
+    domain: personal
+spec:
+  runtime: deterministic
+  entrypoint: kp.products.personal.fitness:FitnessPlanner
+  enabled: true
+  skills:
+    - id: activity-plan
+      description: Propose an easy activity within declared constraints
+  tools:
+    - id: plan_activity
+      kind: builtin
+      description: Deterministic activity steps
+  memory:
+    kind: none
+    backend: memory
+  model:
+    provider_ref: settings
+    alias: chat-default
+    prompt_version_ref: settings
+  guardrails:
+    input: true
+    output: true
+    acl: role_based
+  sandbox:
+    network: deny_egress_except_llm_store
+    tool_allowlist:
+      - plan_activity
+    timeout_seconds: 30
+  security:
+    required_roles:
+      - store_associate
+    classifications:
+      - public
+  triggers:
+    - type: api
+      enabled: true
+      path: /v1/agents/fitness-planner/invoke
+    - type: a2a
+      enabled: false
+    - type: schedule
+      enabled: false

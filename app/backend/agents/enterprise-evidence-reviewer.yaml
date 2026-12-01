@@ -1,0 +1,59 @@
+apiVersion: kp.retailpartnerx/v1
+kind: Agent
+metadata:
+  id: enterprise-evidence-reviewer
+  version: "1.0.0"
+  display_name: Enterprise Evidence Reviewer
+  description: >
+    Read-only supplier and product evidence report for the synthetic
+    Northwind Pantry catalog. Decision support, not a legal certification.
+  labels:
+    tier: product
+    domain: enterprise
+spec:
+  runtime: deterministic
+  entrypoint: kp.products.enterprise.agent:EnterpriseEvidenceAgent
+  enabled: true
+  skills:
+    - id: supplier-evidence
+      description: Compare one product specification with the current supplier policy
+  tools:
+    - id: lookup_supplier_product
+      kind: builtin
+      description: Exact supplier and product lookup
+    - id: compare_policy_versions
+      kind: builtin
+      description: Compare the requested policy version with the current record
+  memory:
+    kind: none
+    backend: memory
+  model:
+    provider_ref: settings
+    alias: chat-default
+    prompt_version_ref: settings
+  guardrails:
+    input: true
+    output: true
+    acl: role_based
+  sandbox:
+    network: deny_egress_except_llm_store
+    tool_allowlist:
+      - lookup_supplier_product
+      - compare_policy_versions
+    timeout_seconds: 30
+  security:
+    required_roles:
+      - category_manager
+      - compliance_officer
+    classifications:
+      - public
+      - internal
+  triggers:
+    - type: api
+      enabled: true
+      path: /v1/agents/enterprise-evidence-reviewer/invoke
+    - type: a2a
+      enabled: false
+      note: In-process report. A remote delegation is not justified.
+    - type: schedule
+      enabled: false

@@ -57,6 +57,10 @@ class IncompatibleEvent(ValueError):
         super().__init__(reason)
 
 
+class ReviewDeferred(RuntimeError):
+    """The read-only review could not be opened. The projection offset stays uncommitted."""
+
+
 def content_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 

@@ -73,23 +73,38 @@ class AgentPolicyDeniedError(AgentRegistryError):
 APPROVED_LANGGRAPH_ENTRYPOINT = "kp.agent.graph:KnowledgeAgent"
 APPROVED_ADK_ENTRYPOINT = "kp.agents.adk.reviewer:EngineeringPolicyReviewer"
 APPROVED_SUPPLIER_ENTRYPOINT = "kp.agents.adk.supplier:SupplierPolicyEvidenceReviewer"
-APPROVED_ENTRYPOINTS = frozenset(
-    {
-        APPROVED_LANGGRAPH_ENTRYPOINT,
-        APPROVED_ADK_ENTRYPOINT,
-        APPROVED_SUPPLIER_ENTRYPOINT,
-    }
-)
 # Tools the fixed GraphRAG graph actually executes. Anything else is denied.
 APPROVED_LANGGRAPH_TOOLS = frozenset({"graph_retrieve", "vector_retrieve"})
 # The only tool the engineering-policy reviewer is allowed to execute.
 APPROVED_ADK_TOOLS = frozenset({"lookup_engineering_policy"})
 # The only tool the supplier-policy reviewer is allowed to execute.
 APPROVED_SUPPLIER_TOOLS = frozenset({"delegate_supplier_evidence"})
+APPROVED_ENTERPRISE_ENTRYPOINT = "kp.products.enterprise.agent:EnterpriseEvidenceAgent"
+APPROVED_SDLC_ENTRYPOINT = "kp.products.engineering.agent:EngineeringSdlcAgent"
+APPROVED_NUTRITION_ENTRYPOINT = "kp.products.personal.nutrition:NutritionAssistant"
+APPROVED_FITNESS_ENTRYPOINT = "kp.products.personal.fitness:FitnessPlanner"
+APPROVED_HEALTH_ENTRYPOINT = "kp.products.personal.health:HealthEvidenceAgent"
+APPROVED_HINT_ENTRYPOINT = "kp.products.onboarding.agent:InventoryHintAgent"
+APPROVED_DETERMINISTIC_BINDINGS = {
+    APPROVED_ENTERPRISE_ENTRYPOINT: frozenset({"lookup_supplier_product", "compare_policy_versions"}),
+    APPROVED_SDLC_ENTRYPOINT: frozenset({"read_synthetic_context", "autoreview_spec"}),
+    APPROVED_NUTRITION_ENTRYPOINT: frozenset({"nutrition_totals"}),
+    APPROVED_FITNESS_ENTRYPOINT: frozenset({"plan_activity"}),
+    APPROVED_HEALTH_ENTRYPOINT: frozenset({"retrieve_health_evidence"}),
+    APPROVED_HINT_ENTRYPOINT: frozenset({"hint_stock_status"}),
+}
 APPROVED_ADK_BINDINGS = {
     APPROVED_ADK_ENTRYPOINT: APPROVED_ADK_TOOLS,
     APPROVED_SUPPLIER_ENTRYPOINT: APPROVED_SUPPLIER_TOOLS,
 }
+APPROVED_ENTRYPOINTS = frozenset(
+    {
+        APPROVED_LANGGRAPH_ENTRYPOINT,
+        APPROVED_ADK_ENTRYPOINT,
+        APPROVED_SUPPLIER_ENTRYPOINT,
+        *APPROVED_DETERMINISTIC_BINDINGS,
+    }
+)
 # LiteLLM aliases shipped in the local gateway config and Flagd definitions.
 APPROVED_GATEWAY_ALIASES = frozenset({"chat-default", "chat-mock"})
 
@@ -210,6 +225,8 @@ class AgentRegistry:
             self._admit_langgraph(agent_id, manifest)
         elif runtime == "adk":
             self._admit_adk(agent_id, manifest)
+        elif runtime == "deterministic":
+            self._admit_deterministic(agent_id, manifest)
         else:
             raise AgentRuntimeUnsupportedError(agent_id, runtime)
         if gateway == "litellm" and (model_route or "").strip() not in APPROVED_GATEWAY_ALIASES:
@@ -223,6 +240,17 @@ class AgentRegistry:
         tool_ids = {tool.id for tool in manifest.spec.tools}
         tool_kinds = {tool.kind for tool in manifest.spec.tools}
         if tool_ids != APPROVED_LANGGRAPH_TOOLS or tool_kinds != {"builtin"}:
+            raise AgentPolicyDeniedError(agent_id, "disallowed_tool")
+
+    @staticmethod
+    def _admit_deterministic(agent_id: str, manifest: AgentManifest) -> None:
+        expected = APPROVED_DETERMINISTIC_BINDINGS.get(manifest.spec.entrypoint)
+        if expected is None:
+            raise AgentPolicyDeniedError(agent_id, "unapproved_entrypoint")
+        tool_ids = {tool.id for tool in manifest.spec.tools}
+        tool_kinds = {tool.kind for tool in manifest.spec.tools}
+        sandbox_ids = set(manifest.spec.sandbox.tool_allowlist)
+        if tool_ids != expected or tool_kinds != {"builtin"} or sandbox_ids != expected:
             raise AgentPolicyDeniedError(agent_id, "disallowed_tool")
 
     @staticmethod

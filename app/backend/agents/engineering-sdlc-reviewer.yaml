@@ -1,0 +1,59 @@
+apiVersion: kp.retailpartnerx/v1
+kind: Agent
+metadata:
+  id: engineering-sdlc-reviewer
+  version: "1.0.0"
+  display_name: Engineering SDLC Reviewer
+  description: >
+    Drafts a specification from the synthetic billing fixture, runs
+    deterministic AutoReview, and waits for human approval. Patch text is
+    manual. Execution is not implemented.
+  labels:
+    tier: product
+    domain: engineering
+spec:
+  runtime: deterministic
+  entrypoint: kp.products.engineering.agent:EngineeringSdlcAgent
+  enabled: true
+  skills:
+    - id: spec-review
+      description: Produce and review a synthetic specification
+  tools:
+    - id: read_synthetic_context
+      kind: builtin
+      description: Read a file inside the synthetic repository root
+    - id: autoreview_spec
+      kind: builtin
+      description: Apply deterministic review rules
+  memory:
+    kind: none
+    backend: memory
+  model:
+    provider_ref: settings
+    alias: chat-default
+    prompt_version_ref: settings
+  guardrails:
+    input: true
+    output: true
+    acl: role_based
+  sandbox:
+    network: deny_egress_except_llm_store
+    tool_allowlist:
+      - read_synthetic_context
+      - autoreview_spec
+    timeout_seconds: 30
+  security:
+    required_roles:
+      - category_manager
+      - compliance_officer
+    classifications:
+      - public
+      - internal
+  triggers:
+    - type: api
+      enabled: true
+      path: /v1/agents/engineering-sdlc-reviewer/invoke
+    - type: a2a
+      enabled: false
+    - type: schedule
+      enabled: false

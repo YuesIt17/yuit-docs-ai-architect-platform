@@ -8,7 +8,7 @@ from kp.agents.adk.corpus import search_policy
 from kp.agents.registry import APPROVED_GATEWAY_ALIASES
 from kp.config import Settings
 from kp.runs.errors import GatewayUnavailable
-from kp.runs.models import AgentRun, action_digest_for
+from kp.runs.models import PATCH_ACTION, AgentRun, action_digest_for
 from kp.security.rbac import Principal
 
 _UNTRUSTED_NOTE = (
@@ -83,18 +83,30 @@ def side_effect_body(run: AgentRun) -> dict:
     doc_ids = []
     if run.proposal:
         doc_ids = [str(item) for item in (run.proposal.get("doc_ids") or [])]
-    return {
-        "side_effect_key": f"{run.run_id}:{run.action_kind}",
-        "action_kind": run.action_kind,
-        "action_digest": run.action_digest,
-        "payload": {
+    if run.action_kind == PATCH_ACTION:
+        payload = {
+            "action_kind": run.action_kind,
+            "doc_ids": doc_ids,
+            "executed": False,
+            "isolation": "NOT_IMPLEMENTED",
+            "evidence_source": "synthetic_repository",
+            "evidence_grounded": False,
+            "gateway_status": gateway_status,
+        }
+    else:
+        payload = {
             "action_kind": run.action_kind,
             "doc_ids": doc_ids,
             "acknowledgement": "synthetic-demo-acknowledgement",
             "evidence_source": "fixture",
             "evidence_grounded": False,
             "gateway_status": gateway_status,
-        },
+        }
+    return {
+        "side_effect_key": f"{run.run_id}:{run.action_kind}",
+        "action_kind": run.action_kind,
+        "action_digest": run.action_digest,
+        "payload": payload,
     }
 
 

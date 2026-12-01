@@ -418,6 +418,8 @@ class PostgresRunStore:
                 conn.execute(sql, prepare=False)
                 extra = (_MIGRATIONS / "002_agent_run_triggers.sql").read_text(encoding="utf-8")
                 conn.execute(extra, prepare=False)
+                patch_kinds = (_MIGRATIONS / "003_patch_side_effect.sql").read_text(encoding="utf-8")
+                conn.execute(patch_kinds, prepare=False)
                 conn.execute(
                     """
                     INSERT INTO agent_platform.schema_migrations (version)
@@ -433,6 +435,14 @@ class PostgresRunStore:
                     ON CONFLICT DO NOTHING
                     """,
                     ("002",),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO agent_platform.schema_migrations (version)
+                    VALUES (%s)
+                    ON CONFLICT DO NOTHING
+                    """,
+                    ("003",),
                 )
                 conn.commit()
             finally:

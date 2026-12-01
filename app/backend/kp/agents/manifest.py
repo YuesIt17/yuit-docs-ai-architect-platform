@@ -69,7 +69,7 @@ class AgentTrigger(BaseModel):
 
 
 class AgentSpec(BaseModel):
-    runtime: Literal["langgraph", "adk", "stub"] = "langgraph"
+    runtime: Literal["langgraph", "adk", "stub", "deterministic"] = "langgraph"
     entrypoint: str = Field(
         default="kp.agent.graph:KnowledgeAgent",
         max_length=256,
