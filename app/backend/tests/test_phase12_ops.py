@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -64,10 +65,23 @@ def test_streaming_smoke_shape_and_stopped_consumer_recovery():
     assert set(measured["lag_ms"]) >= {"p50", "p95", "p99"}
 
 
+def _uv_executable() -> Path:
+    """CI installs uv on PATH. A local Windows venv keeps it under Scripts."""
+    found = shutil.which("uv")
+    if found:
+        return Path(found)
+    for candidate in (
+        BACKEND / ".venv" / "Scripts" / "uv.exe",
+        BACKEND / ".venv" / "bin" / "uv",
+    ):
+        if candidate.is_file():
+            return candidate
+    pytest.fail("uv is not on PATH and not in the backend virtualenv")
+
+
 def test_lockfile_check_is_clean_and_processors_are_absent():
-    uv = BACKEND / ".venv" / "Scripts" / "uv.exe"
     checked = subprocess.run(
-        [str(uv), "lock", "--check"],
+        [str(_uv_executable()), "lock", "--check"],
         cwd=BACKEND,
         capture_output=True,
         text=True,
