@@ -143,9 +143,25 @@ class Settings(BaseSettings):
     # Test and measurement hook. Zero in normal runs. Does not change authorization.
     interop_inject_latency_ms: int = 0
 
+    # Phase 9. Off: ingest and vision keep write-through. On: head + outbox, then the consumer.
+    streaming_knowledge: bool = False
+    streaming_backend: str = "memory"
+    kafka_bootstrap_servers: str = ""
+    streaming_batch_size: int = 32
+    streaming_max_batches: int = 8
+    streaming_time_budget_seconds: float = 2.0
+    streaming_max_concurrency: int = 1
+
     @property
     def oidc_algorithm_list(self) -> list[str]:
         return [a.strip() for a in self.oidc_algorithms.split(",") if a.strip()]
+
+    @field_validator("streaming_backend")
+    @classmethod
+    def _streaming_backend(cls, value: str) -> str:
+        if value not in {"memory", "postgres"}:
+            raise ValueError("STREAMING_BACKEND must be memory or postgres")
+        return value
 
     @field_validator("agent_runs_backend")
     @classmethod
@@ -177,6 +193,10 @@ class Settings(BaseSettings):
             _require_interop_target(self, self.mcp_knowledge_url, "MCP_KNOWLEDGE_URL")
         if self.a2a_delegation_enabled:
             _require_interop_target(self, self.a2a_retail_url, "A2A_RETAIL_URL")
+        if self.streaming_batch_size < 1 or self.streaming_max_batches < 1 or self.streaming_max_concurrency < 1:
+            raise ValueError("streaming bounds must be at least 1")
+        if self.streaming_time_budget_seconds < 0:
+            raise ValueError("streaming time budget must be >= 0")
         return self
 
 

@@ -27,9 +27,11 @@ celery_app.conf.update(
 def ingest_documents(job_id: str, documents: list[dict]) -> dict:
     import redis
 
+    container = get_container()
     return run_celery_ingest(
-        get_container().store,
+        container.store,
         redis.Redis.from_url(settings.redis_url, decode_responses=True),
         job_id,
         documents,
+        publisher=container.streaming,
     )

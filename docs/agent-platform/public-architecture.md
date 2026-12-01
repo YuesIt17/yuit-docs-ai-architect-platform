@@ -69,6 +69,8 @@ sequenceDiagram
 
 Phase 8 records that proof for synthetic supplier fixtures: separate processes, an Agent Card, task id, status, artifact, denial, timeout, and cancel. The LangGraph participant is `kp.interop.retail_graph`, not the Neo4j GraphRAG chat graph. Trace correlation is the echoed `traceparent` / `x-trace-id`, not a live Grafana trace. Health-data isolation is not demonstrated. See [phase-8-evidence.md](./phase-8-evidence.md).
 
+Phase 9 adds an optional knowledge path (`STREAMING_KNOWLEDGE` default off): a Postgres head and outbox, then a bounded consumer that updates one document. Kafka is a single-node KRaft profile and was not started in the local 2026-12-01 run. The path is at-least-once, not exactly-once, not HA, and not production-ready. See [phase-9-evidence.md](./phase-9-evidence.md).
+
 ## View 4 — Product surfaces
 
 ```mermaid
