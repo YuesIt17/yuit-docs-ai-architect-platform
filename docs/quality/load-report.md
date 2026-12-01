@@ -64,6 +64,35 @@ Conclusion for §2: E2E chat on desktop Ollama takes **seconds**, not the millis
 | Chat + Ollama | tokens/s, p95 E2E | §2 |
 | vLLM GPU | RPS / p95 | **runtime not verified** without NVIDIA |
 
+## 4. In-process streaming smoke (not the chat path)
+
+| Parameter | Value |
+| --------- | ----- |
+| Scenario | Publish, drain, and fenced read on the memory bus |
+| Model | MOCK path. No local model and no broker |
+| Samples / concurrency | 50 / 1 |
+| Hardware | Windows 11, AMD64, Intel64 Family 6 Model 142 Stepping 10, GenuineIntel |
+| Topology | In-process memory bus, one consumer |
+| Captured | 2026-12-01 |
+| Raw | [`load-testing/load/smoke_streaming-memory_50x1.json`](../load-testing/load/smoke_streaming-memory_50x1.json) |
+
+This is not the §1 chat smoke. It does not call `/v1/chat`, GraphRAG, or a model. The throughput is an in-process loop, not a capacity result and not a broker delay.
+
+| Metric | Value |
+| ------ | ----- |
+| Errors | 0 / 50 |
+| Throughput | 19931 /s |
+| Lag p50 / p95 / p99 | 0.039 / 0.084 / 0.144 ms |
+| Lag avg / max | 0.050 / 0.218 ms |
+| Stopped consumer | Read before drain was empty |
+| Recovery after drain | 0.021 ms, document readable |
+
+Full precision is in the JSON. Repeat from `app/backend`:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/load_smoke.py --scenario streaming --count 50 --label streaming-memory
+```
+
 ## Conclusion
 
-The MOCK+memory smoke test at 20×1 reaches about **~80 req/s** with p95 **~16 ms**. This is **not** the performance limit of Neo4j/Qdrant and not a capacity test. On desktop Ollama, `load_smoke` at 10×1 completed **5/10** requests (avg/p95 for successful ones only: **~7.1 / ~14 s**), and **5/10** ended in a ReadTimeout of ~180 s, so this setup cannot be considered stable. For the GPU submission profile, repeat on vLLM AWQ (see [vllm-profile](../infra/serving/vllm-profile.md)); until verified, the status is **runtime not verified**.
+The MOCK+memory smoke test at 20×1 reaches about **~80 req/s** with p95 **~16 ms**. This is **not** the performance limit of Neo4j/Qdrant and not a capacity test. On desktop Ollama, `load_smoke` at 10×1 completed **5/10** requests (avg/p95 for successful ones only: **~7.1 / ~14 s**), and **5/10** ended in a ReadTimeout of ~180 s, so this setup cannot be considered stable. The §4 streaming figure is a separate in-process loop and is not a faster chat API. For the GPU submission profile, repeat on vLLM AWQ (see [vllm-profile](../infra/serving/vllm-profile.md)); until verified, the status is **runtime not verified**.

@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-12-01T15:46:44.331650+00:00",
+  "scenario": "streaming",
+  "count": 50,
+  "concurrency": 1,
+  "note": "in-process smoke only — not a broker delay and not a capacity test",
+  "success_rate": 1.0,
+  "error_rate": 0.0,
+  "rps_approx": 19931.435784323054,
+  "latency_ms": {
+    "p50": 0.03900006413459778,
+    "p95": 0.08389982394874096,
+    "p99": 0.14420016668736935,
+    "avg": 0.049798013642430305,
+    "max": 0.2180000301450491
+  },
+  "streaming": {
+    "samples": 50,
+    "concurrency": 1,
+    "errors": 0,
+    "error_names": [],
+    "success_rate": 1.0,
+    "elapsed_s": 0.0025086000096052885,
+    "throughput_per_s": 19931.435784323054,
+    "lag_ms": {
+      "p50": 0.03900006413459778,
+      "p95": 0.08389982394874096,
+      "p99": 0.14420016668736935,
+      "avg": 0.049798013642430305,
+      "max": 0.2180000301450491
+    },
+    "stopped_consumer_unread": true,
+    "recovery_ms": 0.020600156858563423,
+    "recovered": true,
+    "topology": "in-process memory bus, one consumer, concurrency 1",
+    "model": "MOCK path; no local model and no broker",
+    "hardware": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "processor": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel"
+    }
+  }
+}

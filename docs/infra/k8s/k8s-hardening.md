@@ -85,7 +85,7 @@ helm upgrade --install kp app/infra/helm/knowledge-platform -n kp -f app/infra/h
 | Policies block traffic, including "only the BFF reaches the API" | **Not run yet: requires a CNI that enforces them** |
 | Kyverno rejects an unsafe pod | **Not run yet: requires Kyverno installed** |
 
-The default Docker Desktop CNI accepts NetworkPolicy objects without enforcing them. To test enforcement, use kind with `disableDefaultCNI: true` and Calico.
+The default Docker Desktop CNI accepts NetworkPolicy objects without enforcing them. To test enforcement, use kind with `disableDefaultCNI: true` and Calico. A Phase 12 recheck on 2026-12-01 did not start a cluster: `docker info` could not open the Docker Desktop pipe. That recheck does not change this status and does not claim NetworkPolicy enforcement.
 
 ## Upgrading an existing cluster
 

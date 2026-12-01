@@ -200,6 +200,18 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 
 **Exit evidence (in-process, 2026-12-01):** [phase-11-evidence.md](./phase-11-evidence.md) and [ADR-019](../../architecture/adr/ADR-019-readonly-supplier-review.md).
 
+### Phase 12 — Deployment evidence for the optional path (P2)
+
+**Goal:** record the single-node broker decision, the checks that could not be started, and one bounded in-process smoke.
+
+- Compose profiles were parsed and not started. The Docker daemon was down.
+- Helm template rendered. The chart was not installed. NetworkPolicy enforcement was not tested.
+- Strimzi stays deferred. See [ADR-020](../../architecture/adr/ADR-020-single-node-kraft.md).
+- Backup and restore were not run. RPO and RTO are not measured. See [streaming-runbook.md](./streaming-runbook.md).
+- A 50-sample in-process smoke is in [load-report.md](../quality/load-report.md). It is not the chat baseline.
+
+**Exit evidence (2026-12-01):** [phase-12-evidence.md](./phase-12-evidence.md).
+
 ## Product and engineering quality tracks (cross-cutting)
 
 These are **not competing phases**: apply them as relevant to each P0/P1 capability. Refer to the [capability map](./capabilities.md) for current evidence and gaps.

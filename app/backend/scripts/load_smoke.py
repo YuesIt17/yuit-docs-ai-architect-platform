@@ -8,7 +8,9 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import platform
 import statistics
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -30,6 +32,123 @@ def percentile(sorted_vals: list[float], p: float) -> float:
         return 0.0
     idx = min(len(sorted_vals) - 1, max(0, int(p * (len(sorted_vals) - 1))))
     return sorted_vals[idx]
+
+
+def run_streaming_samples(count: int = 50) -> dict:
+    """In-process head, outbox, and fenced read. No broker and no model call."""
+    backend = Path(__file__).resolve().parents[1]
+    if str(backend) not in sys.path:
+        sys.path.insert(0, str(backend))
+    from kp.domain.nodes import DocumentNode
+    from kp.interop.supplier_corpus import load_supplier_corpus
+    from kp.security.rbac import Principal
+    from kp.streaming.bounds import Bounds
+    from kp.streaming.pipeline import KnowledgeStream
+
+    source = next(item for item in load_supplier_corpus() if item.doc_id == "sup-pol-002")
+    principal = Principal("svc-adk-reviewer", "category_manager")
+    stream = KnowledgeStream(
+        bounds=Bounds(batch_size=max(count, 1), max_batches=4, time_budget_s=30, max_concurrency=1)
+    )
+    latencies: list[float] = []
+    error_names: list[str] = []
+    wall_started = time.perf_counter()
+    for index in range(count):
+        started = time.perf_counter()
+        doc_id = f"sup-pol-smoke-{index}"
+        try:
+            stream.publish_document(
+                DocumentNode(
+                    doc_id=doc_id,
+                    title=source.title,
+                    corpus="supplier-policy",
+                    classification=source.classification,
+                    allowed_roles=list(source.allowed_roles),
+                    text=source.text,
+                ),
+                supplier_id=f"supplier-smoke-{index}",
+            )
+            stream.drain()
+            if stream.read(doc_id, principal) is None:
+                error_names.append("denied")
+        except Exception as exc:
+            error_names.append(type(exc).__name__)
+        latencies.append((time.perf_counter() - started) * 1000)
+    elapsed_s = time.perf_counter() - wall_started
+    sample_errors = len(error_names)
+    recovery_stream = KnowledgeStream(
+        bounds=Bounds(batch_size=4, max_batches=2, time_budget_s=5, max_concurrency=1)
+    )
+    recovery_stream.publish_document(
+        DocumentNode(
+            doc_id="sup-pol-smoke-recovery",
+            title=source.title,
+            corpus="supplier-policy",
+            classification=source.classification,
+            allowed_roles=list(source.allowed_roles),
+            text=source.text,
+        ),
+        supplier_id="supplier-smoke-recovery",
+    )
+    stopped = recovery_stream.read("sup-pol-smoke-recovery", principal) is None
+    recovery_started = time.perf_counter()
+    recovery_stream.drain()
+    recovered = recovery_stream.read("sup-pol-smoke-recovery", principal) is not None
+    recovery_ms = (time.perf_counter() - recovery_started) * 1000
+    if not recovered:
+        error_names.append("recovery_denied")
+    lat = sorted(latencies)
+    uname = platform.uname()
+    return {
+        "samples": count,
+        "concurrency": 1,
+        "errors": sample_errors,
+        "error_names": error_names,
+        "success_rate": (count - sample_errors) / count if count else 0.0,
+        "elapsed_s": elapsed_s,
+        "throughput_per_s": (count / elapsed_s) if elapsed_s else 0.0,
+        "lag_ms": {
+            "p50": percentile(lat, 0.50),
+            "p95": percentile(lat, 0.95),
+            "p99": percentile(lat, 0.99),
+            "avg": statistics.mean(lat) if lat else 0.0,
+            "max": max(lat) if lat else 0.0,
+        },
+        "stopped_consumer_unread": stopped,
+        "recovery_ms": recovery_ms,
+        "recovered": recovered,
+        "topology": "in-process memory bus, one consumer, concurrency 1",
+        "model": "MOCK path; no local model and no broker",
+        "hardware": {
+            "system": uname.system,
+            "release": uname.release,
+            "machine": uname.machine,
+            "processor": uname.processor,
+        },
+    }
+
+
+def _write_streaming(args: argparse.Namespace) -> None:
+    measured = run_streaming_samples(args.count)
+    meta = {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "scenario": "streaming",
+        "count": args.count,
+        "concurrency": 1,
+        "note": "in-process smoke only — not a broker delay and not a capacity test",
+        "success_rate": measured["success_rate"],
+        "error_rate": (measured["errors"] / args.count) if args.count else 0.0,
+        "rps_approx": measured["throughput_per_s"],
+        "latency_ms": measured["lag_ms"],
+        "streaming": measured,
+    }
+    raw_dir = ROOT / "docs" / "load-testing" / "load"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    tag = (args.label or "streaming").strip().replace(" ", "_")
+    raw_path = raw_dir / f"smoke_{tag}_{args.count}x1.json"
+    raw_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({k: meta[k] for k in ("scenario", "rps_approx", "success_rate", "latency_ms")}, indent=2))
+    print(f"wrote {raw_path}")
 
 
 async def run_once(client: httpx.AsyncClient, base: str, token: str, message: str) -> dict:
@@ -71,9 +190,9 @@ async def main() -> None:
     p.add_argument("--concurrency", type=int, default=1)
     p.add_argument(
         "--scenario",
-        choices=["cache_miss", "cache_hit", "mixed"],
+        choices=["cache_miss", "cache_hit", "mixed", "streaming"],
         default="cache_miss",
-        help="cache_hit reuses one question; cache_miss rotates questions",
+        help="cache_hit reuses one question; cache_miss rotates questions; streaming is in-process",
     )
     p.add_argument("--seed", type=int, default=42)
     p.add_argument(
@@ -93,6 +212,9 @@ async def main() -> None:
         help="HTTP timeout seconds (raise for Ollama on CPU)",
     )
     args = p.parse_args()
+    if args.scenario == "streaming":
+        _write_streaming(args)
+        return
 
     results: list[dict] = []
     async with httpx.AsyncClient(timeout=args.timeout, trust_env=False) as client:
