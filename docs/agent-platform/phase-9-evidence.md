@@ -1,6 +1,6 @@
 # Phase 9 verification — 2026-12-01
 
-Branch `feat/phase9-streaming-knowledge`. Spec: [phase-9-cursor.md](./phase-9-cursor.md), derived because the roadmap had stopped at Phase 8. Decision: [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md).
+Branch `feat/phase9-streaming-knowledge`. The code followed [phase-9-derived-acceptance.md](./phase-9-derived-acceptance.md). The reviewed brief is [phase-9-cursor.md](./phase-9-cursor.md). Decision: [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md).
 
 Windows 10.0.26200. Backend tests used `app/backend/.venv` (Python 3.14.6). CI remains Python 3.12. `uv` 0.13.7 via `.venv/Scripts/uv.exe`. No cloud API key. Docker daemon was down (`docker info` could not open `npipe:////./pipe/dockerDesktopLinuxEngine`).
 

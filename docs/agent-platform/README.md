@@ -22,7 +22,8 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [phase-6-evidence.md](phase-6-evidence.md) | Phase 6 ledger tests and the 2026-11-29 Docker run |
 | [phase-7-evidence.md](phase-7-evidence.md) | Phase 7 telemetry, feedback loop, eval regression, ops evidence |
 | [phase-8-evidence.md](phase-8-evidence.md) | Phase 8 MCP, separate processes, A2A, and eval evidence |
-| [phase-9-cursor.md](phase-9-cursor.md) | Derived Phase 9 acceptance list |
+| [phase-9-cursor.md](phase-9-cursor.md) | Reviewed Phase 9 brief from main |
+| [phase-9-derived-acceptance.md](phase-9-derived-acceptance.md) | Acceptance list the 2026-12-01 code followed |
 | [phase-9-evidence.md](phase-9-evidence.md) | Phase 9 outbox, fence, and what was not started |
 | [phase-10-evidence.md](phase-10-evidence.md) | One supplier-policy join and the processor deferral |
 | [phase-11-evidence.md](phase-11-evidence.md) | Read-only MOCK review and what was not started |

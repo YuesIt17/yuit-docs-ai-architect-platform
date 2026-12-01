@@ -1,6 +1,6 @@
 # Phases 9–12 verification — 2026-12-01
 
-Parent at the start of this work: `feat/phase8-interoperability` at `df34a91`. The roadmap had stopped at Phase 8, so Phase 9 used the derived list in [phase-9-cursor.md](./phase-9-cursor.md).
+Parent at the start of this work: `feat/phase8-interoperability` at `df34a91`. The roadmap had stopped at Phase 8, so Phase 9 used the derived list now in [phase-9-derived-acceptance.md](./phase-9-derived-acceptance.md). The reviewed brief is [phase-9-cursor.md](./phase-9-cursor.md).
 
 Windows. Backend commands used `app/backend/.venv` (Python 3.14.6). CI remains Python 3.12. That interpreter was not installed locally, so these results are **NOT_VERIFIED** on Python 3.12. No cloud API key. `app/bff` was not changed, so Go checks were not run.
 
@@ -19,7 +19,7 @@ The streaming flag defaults off. Kafka is an optional single-node KRaft profile.
 
 | Milestone | Result | Evidence |
 | --- | --- | --- |
-| 0 baseline | PASS for local ruff, pytest, eval, and architecture tests before the streaming code. Docker **BLOCKED** | [phase-9-cursor.md](./phase-9-cursor.md) |
+| 0 baseline | PASS for local ruff, pytest, eval, and architecture tests before the streaming code. Docker **BLOCKED** | [phase-9-derived-acceptance.md](./phase-9-derived-acceptance.md) |
 | 9 streaming knowledge | PASS in process for the 13 acceptance rows. Later recheck: Postgres tests, one Kafka publish/poll, and one live Qdrant/Neo4j apply also passed. See the recheck notes in the phase evidence. | [phase-9-evidence.md](./phase-9-evidence.md), [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md) |
 | 10 one join | PASS in process. Debezium, Apicurio, and Flink not installed. The supplier join was not replayed through Kafka. | [phase-10-evidence.md](./phase-10-evidence.md), [ADR-018](../../architecture/adr/ADR-018-python-stream-enrichment.md) |
 | 11 read-only review | PASS in process on the memory ledger. MOCK model. `agent_run_triggers` exists in Postgres with 0 rows. A Kafka-driven review was not started. | [phase-11-evidence.md](./phase-11-evidence.md), [ADR-019](../../architecture/adr/ADR-019-readonly-supplier-review.md) |

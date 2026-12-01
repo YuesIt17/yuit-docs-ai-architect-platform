@@ -1,60 +1,49 @@
-# Phase 9 cursor — derived acceptance spec
+# Phase 9 — Event-driven AI and real-time knowledge
 
-This file is the Phase 9 specification used for implementation. It was **derived from the master brief** on 2026-12-01 because the roadmap in [roadmap.md](./roadmap.md) stopped at Phase 8 and there was no reviewed Phase 9 change to recover. If a different 13-point list is adopted later, replace this file before treating the implementation as matched to that list.
+Status: proposed implementation brief. Follow AGENTS.md. All repository text English.
 
-Parent branch at derivation: `feat/phase8-interoperability` at `df34a91`. No Phase 9 code existed.
+The 2026-12-01 implementation followed a different list, written down before this brief was on `main`. That list is [phase-9-derived-acceptance.md](./phase-9-derived-acceptance.md). What was actually run is in [phase-9-evidence.md](./phase-9-evidence.md). The brief below is the reviewed text from `main`. It is not a claim that every acceptance row here already passed.
 
-## Baseline recorded before implementation
+## Objective and sources
 
-Commands ran from `app/backend` unless noted. Windows 10.0.26200. Interpreter: `app/backend/.venv` **Python 3.14.6**. CI remains Python 3.12 via `uv.lock`. `uv` 0.13.7 was `app/backend/.venv/Scripts/uv.exe` (not on `PATH`). `OTEL_SDK_DISABLED=true`.
+Implement one real, local, replayable supplier-policy change pipeline into the existing Qdrant/Neo4j GraphRAG, inspired by Confluent, The Developer's Guide to RAG with Data Streaming (2025), pp. 6–11. The outbox, projection fencing and acceptance criteria below are Coraium design proposals, not vendor claims. Do not copy vendor diagrams or require Confluent Cloud.
 
-| Command | Result |
-| --- | --- |
-| `uv lock --check` | PASS (exit 0, resolved 221 packages) |
-| `uv sync --extra dev --extra ocr --extra queue` | PASS (exit 0) |
-| `python -m ruff check .` | PASS (exit 0) |
-| `python -m pytest -q` | PASS: **251 passed, 10 skipped**, 52.69s |
-| `python -m evals.run_eval --report tmp/m0-eval-report.json` | PASS (exit 0): 16 cases, `failures: []`, `acl_leaks` 0, `retrieval_recall` 1.0 |
-| repo root `pytest -q tests/architecture` with `PYTHONPATH=tools/diagrams;app/backend` | PASS: **69 passed**, 8.51s |
-| `docker info` | **BLOCKED**. The client could not open `npipe:////./pipe/dockerDesktopLinuxEngine`. |
+## WP0 — Inspect and specify
 
-The raw log is `tmp/m0-baseline.log` (gitignored). Outstanding live gates were **not** promoted. Docker was down, so these commands were not started:
+Read roadmap, capabilities, delivery workflow, Phase 4–8 evidence, ADR-016, actual ingestion, ACL, retrieval, migrations, Compose and CI. Phase 8 evidence reports 247 passed/14 skipped and 69 architecture tests, protocol verified/model MOCK; its supplier graph is synthetic fixtures, not Neo4j. Preserve that distinction. Record current HEAD, environment, baseline ruff/pytest/eval and architecture tests. Recheck unresolved live gates when feasible; record blockers separately. Create OpenSpec-compatible proposal/design/tasks/spec and next available ADR. Branch from reviewed roadmap; no direct main commit.
 
-| Gate | Status | Command not started |
-| --- | --- | --- |
-| Phase 4 live LiteLLM + Ollama + Flagd | BLOCKED | `docker compose -f app/infra/docker-compose.yml --profile gateway --profile llm --profile flags up` |
-| Phase 5 live ADK model tool-calling | NOT_VERIFIED | no live model was started |
-| Phase 6 Compose restart drill | BLOCKED | `docker compose -f app/infra/docker-compose.phase6.yml up` |
-| Live Grafana Agent Platform Ops | BLOCKED | `docker compose -f app/infra/docker-compose.yml --profile obs up` |
-| Compose `interop` profile | BLOCKED | `docker compose -f app/infra/docker-compose.yml --profile interop up` |
-| Helm for interop processes | NOT_VERIFIED | Helm chart was not changed or installed |
-| vLLM GPU runtime | NOT_VERIFIED | no NVIDIA runtime was started |
-| NetworkPolicy enforcement | NOT_VERIFIED | Docker Desktop CNI is not treated as enforcement proof |
-| This tree on Python 3.12 | NOT_VERIFIED | local venv is 3.14.6; the lockfile is what CI installs |
+## WP1 — Source and event contracts
 
-## Decisions this spec assumes
+Choose one synthetic supplier policy document and an authoritative PostgreSQL metadata/version record, reusing existing storage where possible. If source content is in MinIO, stage immutable content before committing its reference and hash; handle orphan cleanup. Commit metadata/version and outbox row atomically. Use event_id, schema_version, event_type, document_id, monotonic document_version, occurred_at, correlation_id, content_ref/hash where needed. Define upsert/delete/ACL-change semantics. No raw text, secrets, prompts or user identifiers in Kafka. Validate schemas and compatibility in CI. Reject unsupported tenant context; do not claim tenant isolation. Key by stable document ID. Record retention, tombstones, size limits and source-of-truth ownership.
 
-- `STREAMING_KNOWLEDGE` defaults off. Ingest and vision keep today's write-through.
-- One Postgres transaction writes the authoritative document head and the outbox row. No Debezium beside that publisher.
-- Kafka is an optional single-node KRaft Compose profile. No Strimzi, no Helm Kafka, no second broker.
-- The consumer updates one `doc_id` at a time. It does not call `replace_all` or `push_all(clear=True)`.
-- A streaming read is returned only when the projection version equals the Postgres head, the head is `published`, and `can_access` passes. Event-supplied roles are not trusted.
-- Wording for delivery: at-least-once, single node. Not exactly-once. Not HA. Not production-ready.
+## WP2 — Optional Kafka transport
 
-## Acceptance
+Use pinned Apache Kafka KRaft single-node Compose profile, off by default; choose a maintained Python client compatible with CI Python 3.12. Document resource footprint, internal listener configuration, readiness, bounded retention and local-only exposure. No ZooKeeper, Flink, Debezium, Connect, Strimzi or cloud dependency in this phase. Implement bounded outbox relay with retry/backoff, leases or safe concurrent claims, broker acknowledgement before marking sent; crash after publish may duplicate. Use at-least-once semantics, not exactly-once. Consumer commits offsets only after durable processing outcome. Explicit poison-event quarantine with sanitized metadata and operator replay; no infinite retry or silent skip. Avoid unbounded queues. Preserve existing Celery/Redis and run ledger responsibilities.
 
-Each row is recorded again in [phase-9-evidence.md](./phase-9-evidence.md) after the tests for that row are run.
+## WP3 — Version-aware GraphRAG projection
 
-1. Profile off: existing ingest and retrieval tests still pass.
-2. Head and outbox commit or roll back together.
-3. Events carry a schema version; a compatibility test rejects a breaking payload.
-4. Relay and consumer are bounded (batch, time, concurrency).
-5. Duplicate delivery does not double-apply.
-6. An older version does not overwrite a newer projection.
-7. Qdrant update is incremental for one `doc_id`.
-8. Neo4j update is incremental for one `doc_id`.
-9. Stale projection or revoked/unauthorized ACL is not retrievable.
-10. Crash between consume and projection commit redelivers once and stays idempotent; a partial projection is not authorized.
-11. Replay from the outbox rebuilds the projection up to the recorded head.
-12. Revoke committed while the consumer is stopped is denied on read, then the projection catches up after restart.
-13. Poison events quarantine without blocking the partition; rollback steps are tested. Freshness is the measured delay from head commit to first authorized read. Wording: at-least-once, single node, not exactly-once, not HA.
+Reuse actual ingestion, chunking, embedding and graph projection code, not a second RAG stack. Deterministic chunk IDs, content hashes and embedding model/version; reuse unchanged embeddings only when safe. Track per-document target and published versions in durable metadata. Stage versioned Qdrant and Neo4j writes, publish visibility only after both succeed and current source version still matches. Every retrieval path (vector, graph traversal, citations, caches, MCP/A2A if applicable) must enforce current authoritative ACL and active version; fail closed if unavailable. Revocation/deletion must deny immediately after authoritative commit even while consumer lags; stale replay must not resurrect content. Handle graph edges/shared entities without deleting unrelated documents. Reconcile partial writes, retries, concurrent workers, old versions and orphaned projections. Document consistency tradeoffs and physical deletion/retention separately. Never silently return obsolete evidence as fresh. If current retrieval cannot enforce the fence, stop and document the gap before enabling streaming.
+
+## WP4 — Operations and rollback
+
+Expose bounded metrics: outbox age/backlog, consumer lag, processing failures, projection freshness, retries, quarantine, reconciliation. Use OTel correlation with allowlisted attributes, no sensitive payloads or high-cardinality metric labels. Add Grafana config and runbook. Measure source commit to successful authorized retrieval (p50/p95, sample count, hardware, workload, embedding mode), and recovery after interruption. Compare existing ingestion under equivalent workload; distinguish real broker/store from MOCK embeddings. No speculative throughput/SLO claims. Define mode switching: stop intake/relay as appropriate, drain or reconcile outstanding versions, preserve revocation fences, prevent competing writers; default non-Kafka mode remains functional. Never drop pending events to roll back.
+
+## WP5 — Acceptance tests
+
+- AC01: baseline and final ruff, pytest, architecture tests, eval gate; lockfile synced, CI Python 3.12 verified or explicitly blocked.
+- AC02: actual local Kafka producer/consumer handshake and event contract validation; profile off preserves baseline.
+- AC03: transaction rollback emits no committed outbox event; broker outage preserves pending work; relay crash after publish recovers.
+- AC04: duplicate delivery and consumer crash before offset commit do not duplicate logical chunks/edges or visible versions.
+- AC05: out-of-order old event and concurrent processing cannot overwrite latest version.
+- AC06: synthetic supplier policy v1→v2 appears through actual Qdrant and Neo4j GraphRAG with new citation/provenance; old evidence not returned as current.
+- AC07: inject failure between vector and graph writes; no mixed-version evidence; retry/reconciliation restores consistent visibility.
+- AC08: delete and ACL revoke deny immediately while broker/consumer stopped; replay cannot resurrect; authorized control query succeeds.
+- AC09: malformed schema, unsupported tenant, unauthorized producer/access, poison event and secret canaries tested; demo network limitations explicit.
+- AC10: broker/consumer restart and bounded replay recover; quarantine/replay and rollback demonstrated.
+- AC11: measured freshness, lag and recovery report with actual sample counts and environment; dashboard config vs live render distinguished.
+- AC12: deterministic eval case for stale/revoked evidence fails deliberate regression then passes after restore; no raw traces in public dataset.
+- AC13: docs, ADR, capability map, README, roadmap, presentation and runbook agree with evidence; rebuild generated diagrams if required by AGENTS.md.
+
+## Deliverables
+
+Implementation, migrations, versioned schema, tests, optional Compose profile, runbook, ADR, OpenSpec notes, docs/agent-platform/phase-9-evidence.md with commands and per-AC PASS/FAIL/BLOCKED/NOT_VERIFIED, measured results and security limitations. Keep temporary reports in tmp/. Do not claim real Kafka integration from mocks, production HA from single broker, full tenant isolation, or live LLM inference from MOCK. Do not implement Phases 10–12. Stop at a reviewable PR; no automatic merge.

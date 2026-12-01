@@ -175,7 +175,7 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 - Kafka is an optional single-node KRaft Compose profile (`apache/kafka:3.9.1`). No Strimzi, no Helm Kafka, no second broker.
 - Delivery wording is at-least-once on one node. Not exactly-once. Not HA. Not production-ready.
 
-**Exit evidence (2026-12-01):** the 13 acceptance rows in [phase-9-evidence.md](./phase-9-evidence.md) and [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md). A later recheck started the Compose broker, Postgres, Qdrant, and Neo4j. The spec was derived in [phase-9-cursor.md](./phase-9-cursor.md) because the roadmap previously stopped at Phase 8.
+**Exit evidence (2026-12-01):** the 13 acceptance rows in [phase-9-evidence.md](./phase-9-evidence.md) and [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md). A later recheck started the Compose broker, Postgres, Qdrant, and Neo4j. Those rows follow [phase-9-derived-acceptance.md](./phase-9-derived-acceptance.md). The reviewed brief in [phase-9-cursor.md](./phase-9-cursor.md) is stricter and was not the list this code was written against.
 
 ### Phase 10 — One stream enrichment, defer the rest (P2)
 
@@ -210,7 +210,7 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 - One idle dump and restore of `streaming_knowledge` and `agent_platform` matched row counts. Restore took 1648.1 ms on this machine. That is not an RTO guarantee. See [streaming-runbook.md](./streaming-runbook.md).
 - A 50-sample in-process smoke is in [load-report.md](../quality/load-report.md). It is not the chat baseline.
 
-**Exit evidence (2026-12-01):** [phase-12-evidence.md](./phase-12-evidence.md).
+**Exit evidence (2026-12-01):** [phase-12-evidence.md](./phase-12-evidence.md). The reviewed brief asked not to implement Phases 10–12 in the Phase 9 change. They are recorded here because that code is already on this branch. Gaps against the reviewed brief are not marked passed.
 
 ## Product and engineering quality tracks (cross-cutting)
 
@@ -262,7 +262,7 @@ Before marking any work *verified*, record:
 5. **Artifacts:** a trace, audit sample, small eval report and linkable documentation.
 6. **Honest limits:** local/single-node versus replicas; simulated versus real provider; no unearned production or compliance claims.
 
-**Implementation order:** verify/harden existing Phases 1–3 → multi-runtime reference agent → durable run lifecycle → trace-to-eval reliability loop → interoperability only where useful. Avoid packaging work with no demonstrated runtime benefit.
+**Implementation order:** verify/harden existing Phases 1–3 → multi-runtime reference agent → durable run lifecycle → trace-to-eval reliability loop → interoperability only where useful → optional streaming knowledge data plane → conditional enrichment, proactive triggers and deployment verification. Avoid packaging work with no demonstrated runtime benefit.
 
 ## Domain expansion track (P2 / later)
 
