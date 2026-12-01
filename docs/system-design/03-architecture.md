@@ -69,7 +69,7 @@ flowchart LR
 
 ## Why not add more infrastructure now?
 
-No demonstrated need for Temporal, a dedicated operator, cross-region quorum, Kafka or a distributed registry. The current Postgres lease + idempotent database-side effect meets the **single simulated action**. External effects will demand a different delivery contract (idempotency at destination, outbox or compensation) and an explicit ADR.
+No demonstrated need for Temporal, a dedicated operator, cross-region quorum, or a distributed registry. Phase 9 adds an optional single-node Kafka path (ADR-017): it is off by default, it is not HA, and the default ingest path is still the inline write-through. The current Postgres lease + idempotent database-side effect still meets the **single simulated acknowledgement**. External effects outside that ledger still need their own delivery contract.
 
 ## Canonical architecture references
 

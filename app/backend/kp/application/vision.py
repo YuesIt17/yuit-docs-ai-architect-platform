@@ -112,21 +112,28 @@ class VisionServiceApp:
         )
 
         doc_id = f"label-{asset_id[:8]}"
-        self.c.store.upsert_document(
-            DocumentNode(
-                doc_id=doc_id,
-                title=f"Label {vision.brand or asset_id[:8]}",
-                corpus="product",
-                classification="internal",
-                allowed_roles=["store_associate", "category_manager", "compliance_officer"],
-                text=vision.ocr_text,
-                metadata={"modality": "ocr", "asset_id": asset_id},
-            )
+        document = DocumentNode(
+            doc_id=doc_id,
+            title=f"Label {vision.brand or asset_id[:8]}",
+            corpus="product",
+            classification="internal",
+            allowed_roles=["store_associate", "category_manager", "compliance_officer"],
+            text=vision.ocr_text,
+            metadata={"modality": "ocr", "asset_id": asset_id},
         )
-        for a in vision.allergens:
-            self.c.store.upsert_entity(a, "allergen", [doc_id])
-        if vision.brand:
-            self.c.store.upsert_entity(vision.brand, "brand", [doc_id])
+        publisher = getattr(self.c, "streaming", None)
+        if publisher is not None:
+            entities = [{"name": allergen, "type": "allergen"} for allergen in vision.allergens]
+            if vision.brand:
+                entities.append({"name": vision.brand, "type": "brand"})
+            document.metadata["entities"] = entities
+            publisher.publish_document(document)
+        else:
+            self.c.store.upsert_document(document)
+            for allergen in vision.allergens:
+                self.c.store.upsert_entity(allergen, "allergen", [doc_id])
+            if vision.brand:
+                self.c.store.upsert_entity(vision.brand, "brand", [doc_id])
 
         self.c.store.add_label_asset(
             LabelAssetNode(

@@ -165,6 +165,18 @@ Each phase needs an ADR when a real trade-off warrants one, executable tests, do
 
 **Exit evidence (protocol integration, MOCK model, 2026-11-30):** `supplier-policy-evidence-reviewer` is invoked through the existing agent API. MCP Streamable HTTP and A2A 1.0 JSON-RPC run between local processes with denial, timeout, cancel, and replay tests. Remote flags default off. The supplier graph is not Neo4j GraphRAG. Live model tool-calling, Helm, and the Compose profile start are not part of that proof. See [phase-8-evidence.md](./phase-8-evidence.md), [interop-runbook.md](./interop-runbook.md), and [ADR-016](../../architecture/adr/ADR-016-mcp-a2a-interoperability.md). AG-UI was not added.
 
+### Phase 9 — Optional streaming knowledge (P2)
+
+**Goal:** give a knowledge update an authoritative version and an incremental projection, without changing ingestion when the flag is off.
+
+- One Postgres transaction writes `document_heads` and the outbox row in schema `streaming_knowledge`. The unused `init.sql` outbox is not that table.
+- `STREAMING_KNOWLEDGE` defaults off. On, Neo4j and Qdrant updates for that document run in the consumer, one `doc_id` at a time.
+- A streaming read is returned only when the projection version matches a published head and `can_access` passes. `revoke_document` requires `compliance_officer`.
+- Kafka is an optional single-node KRaft Compose profile (`apache/kafka:3.9.1`). No Strimzi, no Helm Kafka, no second broker.
+- Delivery wording is at-least-once on one node. Not exactly-once. Not HA. Not production-ready.
+
+**Exit evidence (in-process, 2026-12-01):** the 13 acceptance rows in [phase-9-evidence.md](./phase-9-evidence.md) and [ADR-017](../../architecture/adr/ADR-017-transactional-outbox-and-optional-kafka.md). The local Docker daemon was down, so the broker, Qdrant, and Neo4j were not started. The spec was derived in [phase-9-cursor.md](./phase-9-cursor.md) because the roadmap previously stopped at Phase 8.
+
 ## Product and engineering quality tracks (cross-cutting)
 
 These are **not competing phases**: apply them as relevant to each P0/P1 capability. Refer to the [capability map](./capabilities.md) for current evidence and gaps.

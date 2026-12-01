@@ -59,6 +59,13 @@ class Neo4jGraphRepository:
                 index_version=self.settings.index_version,
             )
 
+    def delete_document(self, doc_id: str) -> None:
+        """Remove one document node. This is not a full graph reload."""
+        if not self._driver:
+            return
+        with self._driver.session() as session:
+            session.run("MATCH (d:Document {doc_id: $doc_id}) DETACH DELETE d", doc_id=doc_id)
+
     def upsert_entity(self, entity: EntityNode, documents: dict[str, DocumentNode] | None = None) -> None:
         if not self._driver:
             return

@@ -19,6 +19,7 @@ from kp.infrastructure.vision import VisionService
 from kp.repositories.hybrid_store import HybridKnowledgeStore
 from kp.repositories.memory_store import MemoryKnowledgeStore
 from kp.runs.factory import build_run_service
+from kp.streaming.pipeline import build_knowledge_stream
 
 
 class AppContainer:
@@ -50,6 +51,7 @@ class AppContainer:
         self.registry = AgentRegistry.from_settings(settings)
         self.flags = FeatureFlagService(settings)
         self.run_service = build_run_service(settings, self.registry, self.flags)
+        self.streaming = build_knowledge_stream(settings) if settings.streaming_knowledge else None
         self.jobs = self._build_job_queue(settings)
         self._seeded = False
 
@@ -59,7 +61,7 @@ class AppContainer:
 
             self.job_redis = redis.Redis.from_url(settings.redis_url, decode_responses=True)
             return CeleryJobQueue(self.job_redis)
-        return InlineJobQueue(self.store)
+        return InlineJobQueue(self.store, publisher=self.streaming)
 
 
 @lru_cache
