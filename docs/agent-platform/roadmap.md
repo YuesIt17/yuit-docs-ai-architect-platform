@@ -238,6 +238,10 @@ Phases 17–20 add repository guidance for the human founder and for coding agen
 
 Roles, a single skill catalog under `.agents/skills/`, a permission matrix, and workflow templates. The human founder keeps architecture, platform, security-exception, and release authority. Markdown does not enforce permissions. See [engineering/harness/README.md](./engineering/harness/README.md).
 
+### Phase 18 — Engineering knowledge system
+
+A learning map under [docs/learning](../learning/README.md): system and code maps, six journeys (including ACL revoke), and a concept index. `tools/learning/check_refs.py` checks local links and source-commit ancestry. It does not prove the sentences match the code. Diagrams stay in `architecture/`.
+
 ## Product and engineering quality tracks (cross-cutting)
 
 These are **not competing phases**: apply them as relevant to each P0/P1 capability. Refer to the [capability map](./capabilities.md) for current evidence and gaps.
