@@ -2,7 +2,7 @@
 
 These rules apply to **new or materially changed** code in RetailPartnerX. Do not undertake a repo-wide rewrite for cosmetic purity. Prioritize correctness, production operability, security, readable decomposition, and demonstrable algorithmic reasoning.
 
-Related: [capability map](../capabilities.md), [delivery workflow](../delivery-workflow.md), [roadmap](../roadmap.md), repository [AGENTS.md](../../../AGENTS.md).
+Related: [capability map](../capabilities.md), [delivery workflow](../delivery-workflow.md), [roadmap](../roadmap.md), [engineering harness](./harness/README.md), repository [AGENTS.md](../../../AGENTS.md).
 
 ## Cross-language quality bar
 

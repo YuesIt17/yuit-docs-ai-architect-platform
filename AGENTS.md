@@ -45,6 +45,10 @@ app/backend/.venv/Scripts/python.exe -m pytest -q tests/architecture
 | Python code or tests | Run ruff and pytest |
 | `app/bff` | Run `go vet`, `go test -race` and `golangci-lint`. See [`app/bff/README.md`](app/bff/README.md) |
 
+## Engineering harness
+
+Process guidance lives in [`docs/agent-platform/engineering/harness/README.md`](docs/agent-platform/engineering/harness/README.md). Skills live in `.agents/skills/<name>/SKILL.md`. Invoke one with `/<name>` in Cursor Agent chat. Skill text does not override this file, host safety policy, or a human decision. The human founder approves architecture, platform changes, security exceptions, and release. Do not merge, publish, or deploy unless that person asks.
+
 ## Git
 
 - Work on a branch and merge through a pull request. Do not commit to `main`.

@@ -26,6 +26,8 @@ app/datasets/ruslaw_raw/
 tasks/
 tmp/sec-ops/
 tmp/
+# Private academy answers and progress. Public templates stay tracked.
+docs/learning/private/
 .terraform/
 *.tfstate
 *.tfstate.*
