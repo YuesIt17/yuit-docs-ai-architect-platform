@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-W, H = 1440, 1190
+W, H = 1440, 1270
 OUT = Path(__file__).resolve().parent
 BG = "#0B1221"
 CARD = "#131F32"
@@ -122,37 +122,50 @@ direct = [(187,415),(187,434),(863,434),(863,415)]
 arr(d,direct,DIM,width=3)
 txt(d, 525, 437, "Demo bearer may bypass BFF", 16, DIM, anchor="mt")
 
-# Dispatcher to runtime routes
-lg_card = (46, 484, 398, 100)
-adk_card = (521, 484, 398, 100)
-prod_card = (996, 484, 398, 100)
-lg = [(1227,415),(1227,469),(245,469),(245,484)]
-adk = [(720,469),(720,484)]
-prod = [(1195,469),(1195,484)]
+# Dispatcher to approved runtime entrypoints. A2A is a peer protocol, not
+# a broker; the fixture graph is separate from the main retail GraphRAG.
+rt = [(46 + i * 274, 484, 252, 109) for i in range(5)]
+lg = [(1227,415),(1227,469),(172,469),(172,484)]
+adk = [(446,469),(446,484)]
+prod = [(1227,469),(1268,469),(1268,484)]
 arr(d,lg,CYAN)
 arr(d,adk,CYAN)
 arr(d,prod,CYAN)
-card(d, lg_card, "LangGraph  •  GraphRAG", "Retail reference · guarded workflow\nGraph + vector retrieval · citations", CYAN, title_size=23, sub_size=19)
-card(d, adk_card, "Google ADK reviewers", "Bounded policy review\nMOCK-tested · MCP opt-in", VIOLET, title_size=24, sub_size=19)
-card(d, prod_card, "Product entrypoints", "Enterprise · engineering · wellness\nSynthetic / in-process", GREEN, title_size=24, sub_size=19)
+card(d,rt[0],"Retail LangGraph","GraphRAG · guarded flow\nCited answers",CYAN,title_size=22,sub_size=17)
+card(d,rt[1],"Google ADK","Policy reviewers\nMCP opt-in · MOCK",VIOLET,title_size=23,sub_size=17)
+card(d,rt[2],"A2A protocol","Scoped tasks / results\nRemote flag defaults OFF",AMBER,optional=True,title_size=24,sub_size=17)
+card(d,rt[3],"LangGraph evidence","Supplier policy fixtures\nProtocol-tested · MOCK",AMBER,optional=True,title_size=20,sub_size=17)
+card(d,rt[4],"Product agents","Synthetic workflows\nIn-process",GREEN,title_size=23,sub_size=17)
 
-# Data and model dependencies. Model route is separate from stores.
-ret = [(245,584),(245,625)]
-model_lg = [(444,534),(483,534),(483,607),(720,607),(720,625)]
-# Join ADK model line without overlapping its text.
-model_adk = [(720,584),(720,607)]
-interop = [(919,534),(957,534),(957,607),(1195,607),(1195,625)]
+# Only the ADK supplier task and its result are proven across A2A. Do not
+# connect this fixture service to the Neo4j retail GraphRAG.
+a2a_task=[[(572,522),(594,522)],[(846,522),(868,522)]]
+a2a_result=[[(868,557),(846,557)],[(594,557),(572,557)]]
+for p in a2a_task+a2a_result:
+    arr(d,p,AMBER,True,width=3)
+
+# Both main runtimes use the same LLMClient; LiteLLM is an existing optional
+# proxy with desktop mock aliases verified. The direct path stays the default.
+ret=[(172,593),(172,646)]
+model_lg=[(253,593),(253,620),(534,620),(534,646)]
+model_adk=[(446,593),(446,620)]
 arr(d,ret,GREEN)
 arr(d,model_lg,VIOLET)
 arr(d,model_adk,VIOLET,arrow=False)
-arr(d,interop,AMBER,True)
-txt(d,1040,586,"A2A task",16,AMBER,anchor="mt")
-card(d,(46,625,398,107),"ACL knowledge stores","Neo4j · Qdrant · S3 assets\nRole filters · cache reauthorization",GREEN,title_size=23,sub_size=18)
-card(d,(521,625,398,107),"Model access","Direct or optional LiteLLM\nMOCK · Ollama · vLLM profile",VIOLET,title_size=24,sub_size=18)
-card(d,(996,625,398,107),"LangGraph evidence","A2A supplier fixtures · MOCK-tested\nSeparate from Neo4j GraphRAG",AMBER,optional=True,title_size=24,sub_size=18)
+dep=[(46,646,310,108),(384,646,300,108),(722,646,300,108),(1060,646,334,108)]
+card(d,dep[0],"ACL knowledge stores","Neo4j · Qdrant · MinIO\nACL / cache recheck",GREEN,title_size=21,sub_size=18)
+card(d,dep[1],"LLMClient","Shared model client\nPer-request alias",VIOLET,title_size=24,sub_size=18)
+card(d,dep[2],"LiteLLM proxy","Optional gateway\nProxy + MOCK verified",VIOLET,optional=True,title_size=24,sub_size=18)
+card(d,dep[3],"Local inference","MOCK · Ollama\nvLLM GPU profile unverified",VIOLET,title_size=24,sub_size=18)
+gateway_paths=[[(684,700),(722,700)],[(1022,700),(1060,700)]]
+for p in gateway_paths:
+    arr(d,p,VIOLET,True)
+direct_model=[(534,754),(534,776),(1227,776),(1227,754)]
+arr(d,direct_model,VIOLET,width=3)
+txt(d,880,778,"Default: direct model route (bypasses LiteLLM)",17,VIOLET,anchor="mt")
 
 # Durable execution
-band(d, 758, "02  •  DURABLE RUNS & HUMAN APPROVAL", "Separate from LangGraph chat checkpoints", VIOLET)
+band(d, 838, "02  •  DURABLE RUNS & HUMAN APPROVAL", "Separate from LangGraph chat checkpoints", VIOLET)
 run_boxes = [
     ("Create run","/v1/agent-runs"),
     ("Run ledger","Postgres / memory"),
@@ -163,15 +176,15 @@ run_boxes = [
 runs=[]
 for i,(title,sub) in enumerate(run_boxes):
     x=46+i*274
-    card(d,(x,805,252,86),title,sub,VIOLET,title_size=22,sub_size=18)
+    card(d,(x,885,252,86),title,sub,VIOLET,title_size=22,sub_size=18)
     if i<4:
-        runs.append([(x+252,848),(x+274,848)])
+        runs.append([(x+252,928),(x+274,928)])
 for i, p in enumerate(runs):
     arr(d,p,VIOLET,dashed=i >= 2,width=3)
-txt(d,46,903,"Read-only runs may finish without approval. Engineering patch execution is not implemented.",19,MUTED)
+txt(d,46,983,"Read-only runs may finish without approval. Engineering patch execution is not implemented.",19,MUTED)
 
 # Ingestion / streaming updates
-band(d, 943, "03  •  KNOWLEDGE UPDATES", "Streaming defaults OFF  /  at-least-once  /  single-node Kafka profile", AMBER)
+band(d, 1023, "03  •  KNOWLEDGE UPDATES", "Streaming defaults OFF  /  at-least-once  /  single-node Kafka profile", AMBER)
 data_boxes = [
     ("Ingest","Docs / OCR · Celery jobs"),
     ("Head + outbox","Postgres / memory"),
@@ -182,20 +195,20 @@ data_boxes = [
 ingest=[]
 for i,(title,sub) in enumerate(data_boxes):
     x=46+i*274
-    card(d,(x,990,252,82),title,sub,AMBER if i<4 else GREEN,
+    card(d,(x,1070,252,82),title,sub,AMBER if i<4 else GREEN,
          optional=1<=i<=3,title_size=22,sub_size=18)
     if i<4:
-        ingest.append([(x+252,1031),(x+274,1031)])
+        ingest.append([(x+252,1111),(x+274,1111)])
 for p in ingest:
     arr(d,p,AMBER,True,width=3)
-write_through=[(172,1072),(172,1094),(1268,1094),(1268,1072)]
+write_through=[(172,1152),(172,1174),(1268,1174),(1268,1152)]
 arr(d,write_through,GREEN,width=3)
-txt(d,720,1098,"Default write-through ingestion",18,GREEN,anchor="mt")
+txt(d,720,1178,"Default write-through ingestion",18,GREEN,anchor="mt")
 
 # Cross-cutting band & disclaimer.
-d.line((46,1130,1394,1130),fill=BORDER,width=2)
-txt(d,46,1140,"OTel  ·  Grafana / Prometheus / Loki / Tempo  ·  Audit  ·  CI evaluations",19,MUTED,True)
-txt(d,1394,1167,"Logical view · optional profiles ≠ live verification · not production-ready",17,DIM,anchor="ra")
+d.line((46,1210,1394,1210),fill=BORDER,width=2)
+txt(d,46,1220,"OTel  ·  Grafana / Prometheus / Loki / Tempo  ·  Audit  ·  CI evaluations",19,MUTED,True)
+txt(d,1394,1247,"Logical view · optional profiles ≠ live verification · not production-ready",17,DIM,anchor="ra")
 
 # The full static poster includes all paths. The loop adds data packets and a
 # phase indicator without changing the technical topology.
@@ -207,12 +220,14 @@ frames=[]
 phases=[
     ("01 / REQUEST", CYAN, req+[lg], 15),
     ("02 / RETRIEVAL + MODEL", GREEN, [ret,model_lg], 13),
-    ("03 / CITED RESPONSE", CYAN, [list(reversed(lg))]+[list(reversed(p)) for p in reversed(req)], 15),
-    ("04 / A2A SUPPLIER TASK", AMBER, [interop], 12),
-    ("05 / A2A EVIDENCE RETURN", AMBER, [list(reversed(interop))], 12),
-    ("06 / HUMAN GATE", VIOLET, runs, 14),
-    ("07 / KNOWLEDGE EVENT", AMBER, ingest, 14),
-    ("08 / WRITE-THROUGH", GREEN, [write_through], 12),
+    ("03 / DIRECT MODEL", VIOLET, [direct_model], 12),
+    ("04 / LITELLM GATEWAY", VIOLET, gateway_paths, 12),
+    ("05 / CITED RESPONSE", CYAN, [list(reversed(lg))]+[list(reversed(p)) for p in reversed(req)], 15),
+    ("06 / A2A SUPPLIER TASK", AMBER, a2a_task, 12),
+    ("07 / A2A EVIDENCE RETURN", AMBER, a2a_result, 12),
+    ("08 / HUMAN GATE", VIOLET, runs, 14),
+    ("09 / KNOWLEDGE EVENT", AMBER, ingest, 14),
+    ("10 / WRITE-THROUGH", GREEN, [write_through], 12),
 ]
 for label,color,paths,count in phases:
     # Each contiguous route is traversed sequentially; separated branches pulse together.
