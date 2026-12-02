@@ -136,18 +136,22 @@ for p in control_paths:
 # Control -> registered runtimes, not to the interop dependency.
 rt=[(64,623,263,96),(350,623,263,96),(636,623,263,96),(922,623,277,96)]
 r_main=[(1010,573),(1010,599),(195,599),(195,623)]
-r_prod=[(480,599),(480,623)]
+r_prod=[(1010,599),(1060,599),(1060,623)]
 r_adk=[(767,599),(767,623)]
 arr(d,r_main,CYAN); arr(d,r_prod,CYAN); arr(d,r_adk,CYAN)
-card(d,rt[0],"LangGraph","Domain agents · GraphRAG\nGuarded workflows",CYAN,title_size=24,sub_size=17)
-card(d,rt[1],"Product runtimes","Bounded deterministic\nproduct workflows",GREEN,title_size=21,sub_size=17)
-card(d,rt[2],"Google ADK","Engineering agents\nPolicy and review",VIOLET,title_size=24,sub_size=17)
-card(d,rt[3],"Scoped interop","MCP tools · A2A tasks\nDelegated identity",AMBER,optional=True,title_size=22,sub_size=17)
-interop=[(899,671),(922,671)]
-arr(d,interop,AMBER,True)
+card(d,rt[0],"LangGraph","Domain agents · GraphRAG\nScoped MCP tools",CYAN,title_size=24,sub_size=17)
+card(d,rt[1],"A2A protocol","Scoped tasks · Agent Cards\nStatus · evidence artifacts",AMBER,optional=True,title_size=23,sub_size=17)
+card(d,rt[2],"Google ADK","Engineering & governance\nScoped MCP tools",VIOLET,title_size=24,sub_size=17)
+card(d,rt[3],"Product runtimes","Bounded deterministic\nproduct workflows",GREEN,title_size=21,sub_size=17)
+# A2A is a peer protocol, not a central broker or third runtime.
+# Request ADK -> LangGraph and return LangGraph -> ADK illustrate one task.
+a2a_task=[[(636,654),(613,654)],[(350,654),(327,654)]]
+a2a_result=[[(327,691),(350,691)],[(613,691),(636,691)]]
+for p in a2a_task+a2a_result:
+    arr(d,p,AMBER,True,width=3)
 # Retrieval, model policy, self-hosted inference.
 ret=[(195,719),(195,764)]
-model_lg=[(327,671),(338,671),(338,741),(614,741),(614,764)]
+model_lg=[(252,719),(252,741),(614,741),(614,764)]
 model_adk=[(767,719),(767,741),(614,741)]
 arr(d,ret,GREEN)
 arr(d,model_lg,VIOLET)
@@ -245,10 +249,11 @@ phases=[
     ("02 / AGENT ADMISSION",CYAN,[r_main],14),
     ("03 / RETRIEVAL + LOCAL MODEL",GREEN,[ret,model_lg,local],16),
     ("04 / OPT-IN WORKERS AI",AMBER,[model_lg,egress],22),
-    ("05 / MCP + A2A",AMBER,[r_adk,interop],12),
-    ("06 / DURABLE APPROVAL",VIOLET,run_paths,14),
-    ("07 / KAFKA KNOWLEDGE UPDATE",GREEN,data_paths+[evidence_path],22),
-    ("08 / CITED RESPONSE",CYAN,[list(reversed(r_main))]+
+    ("05 / A2A: ADK TO LANGGRAPH",AMBER,a2a_task,12),
+    ("06 / A2A: EVIDENCE RETURN",AMBER,a2a_result,12),
+    ("07 / DURABLE APPROVAL",VIOLET,run_paths,14),
+    ("08 / KAFKA KNOWLEDGE UPDATE",GREEN,data_paths+[evidence_path],22),
+    ("09 / CITED RESPONSE",CYAN,[list(reversed(r_main))]+
         [list(reversed(p)) for p in reversed(control_paths)]+
         [list(reversed(entry))]+[list(reversed(p)) for p in reversed(edge_paths)],20),
 ]

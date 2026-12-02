@@ -12,7 +12,7 @@ Coraium Agent Platform is an evolving open-source-oriented engineering project t
   <img src="docs/agent-platform/brand-assets/coraium-architecture.gif" alt="Coraium architecture: agent admission, LangGraph GraphRAG, ADK reviewers, knowledge and model access, durable runs with human approval, and optional version-fenced Kafka knowledge updates." width="1080">
 </p>
 
-The animation illustrates **current logical data flows**, not a physical deployment inventory or live telemetry. S3-style label assets refer to S3-compatible object storage (MinIO in the local reference), not evidence of an AWS deployment. It shows: a request, ACL-aware retrieval and model access, a cited response, optional MCP/A2A delegation, a durable run with an approval boundary, and optional streaming versus default write-through ingestion.
+The animation illustrates **current logical data flows**, not a physical deployment inventory or live telemetry. S3-style label assets refer to S3-compatible object storage (MinIO in the local reference), not evidence of an AWS deployment. It shows: a request, ACL-aware retrieval and model access, a cited response, optional MCP tool lookup and the A2A supplier task from Google ADK to a separate LangGraph fixture evidence service, a durable run with an approval boundary, and optional streaming versus default write-through ingestion.
 
 [Static architecture (PNG)](docs/agent-platform/brand-assets/coraium-architecture.png) · [Diagram source and evidence notes](docs/agent-platform/brand-assets/architecture-animation.md) · [Implementation system map](docs/learning/system-map.md)
 
@@ -24,7 +24,7 @@ The animation illustrates **current logical data flows**, not a physical deploym
   <img src="docs/agent-platform/brand-assets/coraium-target-architecture.gif" alt="Proposed Coraium target architecture: Cloudflare edge Worker and Tunnel, AWS EKS private platform, LangGraph and ADK, LiteLLM routing to private inference or opt-in Cloudflare Workers AI and Amazon Bedrock, durable approvals and event-driven knowledge updates." width="1080">
 </p>
 
-The target keeps **one model gateway**: LiteLLM routes approved aliases to self-hosted Ollama/vLLM or explicitly authorized managed model providers such as Cloudflare Workers AI and Amazon Bedrock. Cloudflare's edge Worker is distinct from its Workers AI inference service. Closed mode never silently falls back to a cloud provider.
+The target keeps **one model gateway**: LiteLLM routes approved aliases to self-hosted Ollama/vLLM or explicitly authorized managed model providers such as Cloudflare Workers AI and Amazon Bedrock. Cloudflare's edge Worker is distinct from its Workers AI inference service. Closed mode never silently falls back to a cloud provider. Independently deployed LangGraph and Google ADK agents communicate peer-to-peer through **A2A** for authorized cross-runtime tasks and evidence/artifacts; MCP remains a separate scoped tool/resource protocol. The existing Phase 8 proof is a single ADK-to-LangGraph fixture task with a returned result, not general bidirectional delegation across all agents.
 
 [Static target diagram (PNG)](docs/agent-platform/brand-assets/coraium-target-architecture.png) · [Target design, trust boundaries and validation milestones](docs/agent-platform/target-cloud-architecture.md) · [Existing AWS Terraform profile](app/infra/aws/README.md)
 

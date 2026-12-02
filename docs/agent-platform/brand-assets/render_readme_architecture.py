@@ -133,7 +133,7 @@ arr(d,lg,CYAN)
 arr(d,adk,CYAN)
 arr(d,prod,CYAN)
 card(d, lg_card, "LangGraph  •  GraphRAG", "Retail reference · guarded workflow\nGraph + vector retrieval · citations", CYAN, title_size=23, sub_size=19)
-card(d, adk_card, "Google ADK reviewers", "Bounded policy review\nMOCK-tested", VIOLET, title_size=24, sub_size=19)
+card(d, adk_card, "Google ADK reviewers", "Bounded policy review\nMOCK-tested · MCP opt-in", VIOLET, title_size=24, sub_size=19)
 card(d, prod_card, "Product entrypoints", "Enterprise · engineering · wellness\nSynthetic / in-process", GREEN, title_size=24, sub_size=19)
 
 # Data and model dependencies. Model route is separate from stores.
@@ -146,9 +146,10 @@ arr(d,ret,GREEN)
 arr(d,model_lg,VIOLET)
 arr(d,model_adk,VIOLET,arrow=False)
 arr(d,interop,AMBER,True)
+txt(d,1040,586,"A2A task",16,AMBER,anchor="mt")
 card(d,(46,625,398,107),"ACL knowledge stores","Neo4j · Qdrant · S3 assets\nRole filters · cache reauthorization",GREEN,title_size=23,sub_size=18)
 card(d,(521,625,398,107),"Model access","Direct or optional LiteLLM\nMOCK · Ollama · vLLM profile",VIOLET,title_size=24,sub_size=18)
-card(d,(996,625,398,107),"MCP + A2A slice","Optional read-only fixture interop\nProtocol-tested · MOCK model",AMBER,optional=True,title_size=24,sub_size=18)
+card(d,(996,625,398,107),"LangGraph evidence","A2A supplier fixtures · MOCK-tested\nSeparate from Neo4j GraphRAG",AMBER,optional=True,title_size=24,sub_size=18)
 
 # Durable execution
 band(d, 758, "02  •  DURABLE RUNS & HUMAN APPROVAL", "Separate from LangGraph chat checkpoints", VIOLET)
@@ -207,10 +208,11 @@ phases=[
     ("01 / REQUEST", CYAN, req+[lg], 15),
     ("02 / RETRIEVAL + MODEL", GREEN, [ret,model_lg], 13),
     ("03 / CITED RESPONSE", CYAN, [list(reversed(lg))]+[list(reversed(p)) for p in reversed(req)], 15),
-    ("04 / MCP + A2A", AMBER, [interop], 12),
-    ("05 / HUMAN GATE", VIOLET, runs, 14),
-    ("06 / KNOWLEDGE EVENT", AMBER, ingest, 14),
-    ("07 / WRITE-THROUGH", GREEN, [write_through], 12),
+    ("04 / A2A SUPPLIER TASK", AMBER, [interop], 12),
+    ("05 / A2A EVIDENCE RETURN", AMBER, [list(reversed(interop))], 12),
+    ("06 / HUMAN GATE", VIOLET, runs, 14),
+    ("07 / KNOWLEDGE EVENT", AMBER, ingest, 14),
+    ("08 / WRITE-THROUGH", GREEN, [write_through], 12),
 ]
 for label,color,paths,count in phases:
     # Each contiguous route is traversed sequentially; separated branches pulse together.

@@ -2,7 +2,7 @@
 
 Curated README illustration (source baseline: `807234e34b9f16b17aedc0fa6d13c5b20c70ee13`, 2026-12-02). It summarizes logical paths and the first reference products, not a C4 deployment inventory, benchmark, live trace, or production-readiness claim. The animation uses illustrative packets; all paths remain visible in the static image.
 
-- [GIF](coraium-architecture.gif) — 1440 × 1190, 95 frames, 14.25-second loop.
+- [GIF](coraium-architecture.gif) — 1440 × 1190, 107 frames, 16.05-second loop.
 - [Static PNG](coraium-architecture.png) — complete, non-animated alternative.
 - [Renderer](render_readme_architecture.py) — optional documentation utility, not a runtime dependency.
 
@@ -10,7 +10,7 @@ Curated README illustration (source baseline: `807234e34b9f16b17aedc0fa6d13c5b20
 
 1. Cyan: client / optional Go BFF and Keycloak / FastAPI / admission / approved runtime (the demo bearer path may bypass BFF). GraphRAG retrieval and synthesis are guarded; the return animation represents citations/results, not a promise of streaming every step.
 2. Green and violet: ACL-aware retrieval using configured graph/vector stores (or memory); model access supports direct or optional gateway routes. Label assets use the object store. ADK reviewers are bounded, MOCK-tested; the product slices are synthetic/in-process.
-3. Amber MCP/A2A: a distinct optional supplier-evidence fixture slice, not a connection to the retail Neo4j graph. Protocol testing does not verify live model tool-calling.
+3. Amber A2A: the Google ADK supplier reviewer delegates one read-only task to the separate LangGraph fixture evidence service and receives the result. It is not a connection to the retail Neo4j GraphRAG chat graph. MCP is separately opt-in for the engineering reviewer's read-only knowledge tool. Both protocols were tested with a MOCK model; live model tool-calling remains unverified.
 4. Violet durable runs: separate run ledger and leased worker; the approval branch is conditional. The implemented simulated acknowledgement/engineering review does not imply autonomous patch execution.
 5. Amber knowledge events: optional head/outbox, relay and bus, version-fenced projection; streaming defaults off. The Kafka profile is single-node, at-least-once, not HA or exactly-once. Green default path means write-through. Source OCR is MOCK by default; RapidOCR is optional.
 6. Cross-cutting telemetry and evaluations are shown as facilities, not a claim that every optional integration has been run.
