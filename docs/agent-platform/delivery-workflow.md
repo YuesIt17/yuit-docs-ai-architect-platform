@@ -18,9 +18,9 @@ Keep all source-of-truth documents in the repository and review changes through 
 
 ## Lightweight specification-driven development
 
-Prefer an **OpenSpec-compatible structure** if adopting the tool; do not require its CLI for the first iteration. Avoid duplicate truths.
+Prefer an **OpenSpec-compatible structure**. Do not require the OpenSpec CLI. Avoid duplicate truths.
 
-Proposed structure (not necessarily present in the repository yet):
+Phase changes already live under `openspec/changes/<feature>/` (`proposal.md`, `design.md`, `tasks.md`, and sometimes `specs/`). There is no separate `openspec/specs/` baseline tree. Layout:
 
 ```text
 openspec/

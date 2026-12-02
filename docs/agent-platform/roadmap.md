@@ -230,6 +230,14 @@ An unpublished Python client, an in-process quickstart, contribution and securit
 
 **Exit evidence (2026-12-01, Windows, Python 3.14.6):** [productization-baseline.md](./productization-baseline.md) and [productization-evidence.md](./productization-evidence.md). Python 3.12 was not installed on this machine. Live model and broker gates from earlier phases were not re-run.
 
+## Engineering enablement (not a product runtime)
+
+Phases 17–20 add repository guidance for the human founder and for coding agents. They do not add a platform service, and they do not move any earlier BLOCKED or NOT_VERIFIED gate to passed. Decision: [ADR-024](../../architecture/adr/ADR-024-engineering-enablement-is-guidance.md). Evidence: [phases-17-20-evidence.md](./phases-17-20-evidence.md).
+
+### Phase 17 — Agentic engineering harness
+
+Roles, a single skill catalog under `.agents/skills/`, a permission matrix, and workflow templates. The human founder keeps architecture, platform, security-exception, and release authority. Markdown does not enforce permissions. See [engineering/harness/README.md](./engineering/harness/README.md).
+
 ## Product and engineering quality tracks (cross-cutting)
 
 These are **not competing phases**: apply them as relevant to each P0/P1 capability. Refer to the [capability map](./capabilities.md) for current evidence and gaps.

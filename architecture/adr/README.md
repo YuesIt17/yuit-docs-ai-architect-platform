@@ -27,3 +27,4 @@ ADR registry for the RetailPartnerX Knowledge Platform. Format: Status → Conte
 | [ADR-021](ADR-021-deterministic-product-runtime.md) | Product agents use a deterministic runtime name | Accepted |
 | [ADR-022](ADR-022-patch-text-until-isolation.md) | Engineering patches stay text until isolation is proven | Accepted |
 | [ADR-023](ADR-023-license-requires-owner.md) | No license change without the repository owner | Accepted |
+| [ADR-024](ADR-024-engineering-enablement-is-guidance.md) | Engineering enablement is repository guidance | Accepted |
