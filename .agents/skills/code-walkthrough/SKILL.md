@@ -22,7 +22,7 @@ The learner is an experienced engineer. Assess the gap. Do not start from langua
 5. **Interview.** One question. Wait. Then tradeoffs and one follow-up.
 6. **Assessment.** Retrieval, teach-back, a small implementation, a transfer question. Reading is not mastery.
 
-Curriculum and the first sessions live in `docs/learning/academy/` after Phase 19. Until those files exist, teach from the symbol the learner names.
+Curriculum and the first sessions: [academy/README.md](../../../docs/learning/academy/README.md).
 
 ## Procedure
 

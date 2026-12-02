@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 # Learning report
 
-Use the public template at `docs/learning/academy/learning-report-template.md` once Phase 19 has added it. Private answers stay in `docs/learning/private/` (gitignored).
+Use the public template at [learning-report-template.md](../../../docs/learning/academy/learning-report-template.md). Private answers stay in `docs/learning/private/` (gitignored).
 
 ## Include
 
@@ -34,4 +34,4 @@ No personal data. No secrets. Do not commit the private progress file.
 
 ## Example
 
-`/learning-report` for commit `396b603` (synthetic product slices, pull request 23). After Phase 19, match the shape of `docs/learning/academy/reports/pr-23-synthetic-products.md`. Do not treat that note as a grade.
+`/learning-report` for commit `396b603` (synthetic product slices, pull request 23). Match [pr-23-synthetic-products.md](../../../docs/learning/academy/reports/pr-23-synthetic-products.md). Do not treat that note as a grade.

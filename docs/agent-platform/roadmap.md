@@ -240,7 +240,11 @@ Roles, a single skill catalog under `.agents/skills/`, a permission matrix, and 
 
 ### Phase 18 — Engineering knowledge system
 
-A learning map under [docs/learning](../learning/README.md): system and code maps, six journeys (including ACL revoke), and a concept index. `tools/learning/check_refs.py` checks local links and source-commit ancestry. It does not prove the sentences match the code. Diagrams stay in `architecture/`.
+A learning map under [docs/learning](../learning/README.md): system and code maps, six journeys (including ACL revoke), and a concept index. `tools/learning/check_refs.py` checks local links and source-commit ancestry. It does not prove the sentences still match the code. Diagrams stay in `architecture/`.
+
+### Phase 19 — Personal engineering academy
+
+An opt-in tutor. The first three sessions use `client.ts`, `ChatService`, and the Go BFF. A six-week plan is adjustable and is not a mastery promise. Private notes are gitignored. See [docs/learning/academy](../learning/academy/README.md).
 
 ## Product and engineering quality tracks (cross-cutting)
 

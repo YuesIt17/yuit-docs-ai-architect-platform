@@ -41,6 +41,6 @@ Use the existing [ops runbook](../../ops-runbook.md). Phase 20 adds `docs/agent-
 ## Learning session
 
 1. Tutor only after the learner asks (`/code-walkthrough`).
-2. Follow `docs/learning/academy/README.md` once that curriculum exists. Until then, use `/code-walkthrough` and stay on the file the learner named.
+2. Follow [the academy](../../../learning/academy/README.md).
 3. Scratch files only. Production stays untouched unless the learner switches to a normal feature workflow and approves it.
 4. Progress stays in `docs/learning/private/` (gitignored).

@@ -13,7 +13,7 @@ Source-grounded notes for reading Coraium. They are not a second architecture. D
 | [journeys/](journeys/) | Request traces with failure cases and a short exercise |
 | [concepts/README.md](concepts/README.md) | Invariants with a self-check |
 
-The academy (modes, six-week plan, sessions) is `docs/learning/academy/` once Phase 19 is in the tree. Until then, use `/code-walkthrough`.
+The academy (modes, six-week plan, first sessions) is [academy/README.md](academy/README.md).
 
 ## Modes
 
