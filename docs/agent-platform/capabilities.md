@@ -4,6 +4,8 @@ This is the **capability inventory** for Coraium Agent Platform. RetailPartnerX 
 
 **Status vocabulary:** `implemented` = code exists; `verified` = reproducible recorded test; `planned` = not implemented; `optional` = no commitment without a use case. A mocked unit test is not live runtime verification.
 
+Phases 17–20 are engineering enablement (skills, learning maps, checklists). They are not a capability row and not a new runtime. See the roadmap.
+
 ## Core platform
 
 | Capability | Existing foundation | Required outcome / gap | Priority |

@@ -14,6 +14,7 @@ Architecture, control-plane, engineering standards, public diagrams and launch p
 | [capabilities.md](capabilities.md) | Current platform coverage, existing equivalents, product improvements and gaps |
 | [engineering/README.md](engineering/README.md) | Python, TypeScript, Go, algorithms, code quality and testing standards |
 | [engineering/harness/README.md](engineering/harness/README.md) | Roles, skills, and review routing. Guidance only, not a runtime |
+| [engineering/operations/README.md](engineering/operations/README.md) | Maintenance, incident, dependency, and release checklists |
 | [delivery-workflow.md](delivery-workflow.md) | Requirements, OpenSpec-compatible proposals, ADRs, evidence and PR governance |
 | [agents.md](agents.md) | Declarative manifests + `/v1/agents` how-to |
 | [adk-runtime.md](adk-runtime.md) | Read-only Google ADK engineering-policy reviewer |

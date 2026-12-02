@@ -246,6 +246,10 @@ A learning map under [docs/learning](../learning/README.md): system and code map
 
 An opt-in tutor. The first three sessions use `client.ts`, `ChatService`, and the Go BFF. A six-week plan is adjustable and is not a mastery promise. Private notes are gitignored. See [docs/learning/academy](../learning/academy/README.md).
 
+### Phase 20 — Continuous engineering operations
+
+On-demand checklists for maintenance, dependencies, release, and incidents. They reuse the existing runbooks. A 2026-12-02 scenario is a simulation, not an outage that was handled. No scheduler was added. See [engineering/operations/README.md](./engineering/operations/README.md).
+
 ## Product and engineering quality tracks (cross-cutting)
 
 These are **not competing phases**: apply them as relevant to each P0/P1 capability. Refer to the [capability map](./capabilities.md) for current evidence and gaps.

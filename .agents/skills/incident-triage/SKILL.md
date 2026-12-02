@@ -8,7 +8,7 @@ description: >-
 
 # Incident triage
 
-Follow `docs/agent-platform/ops-runbook.md` and, once present, `docs/agent-platform/engineering/operations/incident.md`. Streaming recovery notes: `docs/agent-platform/streaming-runbook.md`.
+Follow [ops-runbook.md](../../../docs/agent-platform/ops-runbook.md) and [incident.md](../../../docs/agent-platform/engineering/operations/incident.md). Streaming recovery notes: [streaming-runbook.md](../../../docs/agent-platform/streaming-runbook.md).
 
 ## Procedure
 

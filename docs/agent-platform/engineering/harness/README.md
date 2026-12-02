@@ -14,7 +14,7 @@ Source snapshot for the code these pages cite: `1cf77d982948ec567884aab0387120e7
 | [skill-catalog.md](skill-catalog.md) | Skill names and triggers |
 | [routing-dry-run.md](routing-dry-run.md) | Simulated routing, including a refusal |
 
-Learning maps are in [docs/learning/README.md](../../../learning/README.md). Operations checklists are added under `docs/agent-platform/engineering/operations/` (Phase 20).
+Learning maps are in [docs/learning/README.md](../../../learning/README.md). Operations checklists are in [operations/README.md](../operations/README.md).
 
 ## Precedence
 

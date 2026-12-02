@@ -30,7 +30,7 @@ Human gates: unclear scope, ACL or auth changes, schema or migration, new depend
 
 ## Incident triage
 
-Use the existing [ops runbook](../../ops-runbook.md). Phase 20 adds `docs/agent-platform/engineering/operations/incident.md` beside it. Read-only diagnosis. Human approval before any remediation. No destructive cleanup.
+Use the existing [ops runbook](../../ops-runbook.md) and [incident.md](../operations/incident.md). Read-only diagnosis. Human approval before any remediation. No destructive cleanup.
 
 ## Dependency review
 
