@@ -2,8 +2,8 @@
 
 Curated README illustration (source baseline: `807234e34b9f16b17aedc0fa6d13c5b20c70ee13`, 2026-12-02). It summarizes logical paths and the first reference products, not a C4 deployment inventory, benchmark, live trace, or production-readiness claim. The animation uses illustrative packets; all paths remain visible in the static image.
 
-- [GIF](coraium-architecture.gif) — 1440 × 1270, 131 frames, 19.65-second loop.
-- [Static PNG](coraium-architecture.png) — complete, non-animated alternative.
+- [GIF](coraium-current-architecture-a2a.gif) — 1440 × 1270, 131 frames, 19.65-second loop.
+- [Static PNG](coraium-current-architecture-a2a.png) — complete, non-animated alternative.
 - [Renderer](render_readme_architecture.py) — optional documentation utility, not a runtime dependency.
 
 ## Reading the flows

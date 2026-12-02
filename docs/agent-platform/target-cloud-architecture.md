@@ -2,7 +2,7 @@
 
 **Status: PROPOSED / NOT DEPLOYED.** This is a candidate target architecture for review, not a released product, a new completed phase, a cloud bill, or security/compliance evidence. The closed/self-hosted default remains supported. The diagram is a logical system and data-flow view with deployment boundaries, not a complete network/subnet plan.
 
-[Animated target view](brand-assets/coraium-target-architecture.gif) · [Static target view](brand-assets/coraium-target-architecture.png) · [Current logical view](brand-assets/coraium-architecture.gif)
+[Animated target view](brand-assets/coraium-target-architecture.gif) · [Static target view](brand-assets/coraium-target-architecture.png) · [Current logical view](brand-assets/coraium-current-architecture-a2a.gif)
 
 ## Design decisions and evidence boundary
 

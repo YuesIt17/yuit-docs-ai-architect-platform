@@ -9,12 +9,12 @@ Coraium Agent Platform is an evolving open-source-oriented engineering project t
 ## Current architecture — logical view
 
 <p align="center">
-  <img src="docs/agent-platform/brand-assets/coraium-architecture.gif" alt="Coraium architecture: agent admission, LangGraph GraphRAG, ADK reviewers, separate A2A supplier evidence task and result, ACL retrieval, LLMClient, optional LiteLLM proxy and direct model access, durable runs with human approval, and optional version-fenced Kafka knowledge updates." width="1080">
+  <img src="docs/agent-platform/brand-assets/coraium-current-architecture-a2a.gif" alt="Coraium architecture: agent admission, LangGraph GraphRAG, ADK reviewers, separate A2A supplier evidence task and result, ACL retrieval, LLMClient, optional LiteLLM proxy and direct model access, durable runs with human approval, and optional version-fenced Kafka knowledge updates." width="1080">
 </p>
 
 The animation illustrates **current logical data flows**, not a physical deployment inventory or live telemetry. MinIO is S3-compatible object storage in the local reference, not evidence of an AWS deployment. It shows: a request, ACL-aware retrieval, both the default direct LLMClient route and the existing optional LiteLLM proxy route (desktop proxy + mock aliases verified), a cited response, optional MCP tool lookup and the A2A supplier task from Google ADK to a separate LangGraph fixture evidence service, a durable run with an approval boundary, and optional streaming versus default write-through ingestion.
 
-[Static architecture (PNG)](docs/agent-platform/brand-assets/coraium-architecture.png) · [Diagram source and evidence notes](docs/agent-platform/brand-assets/architecture-animation.md) · [Implementation system map](docs/learning/system-map.md)
+[Static architecture (PNG)](docs/agent-platform/brand-assets/coraium-current-architecture-a2a.png) · [Diagram source and evidence notes](docs/agent-platform/brand-assets/architecture-animation.md) · [Implementation system map](docs/learning/system-map.md)
 
 ## Target architecture — Cloudflare + AWS
 

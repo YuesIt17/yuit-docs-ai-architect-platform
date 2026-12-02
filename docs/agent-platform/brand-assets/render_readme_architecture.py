@@ -213,7 +213,7 @@ txt(d,1394,1247,"Logical view · optional profiles ≠ live verification · not 
 
 # The full static poster includes all paths. The loop adds data packets and a
 # phase indicator without changing the technical topology.
-static_path=OUT/"coraium-architecture.png"
+static_path=OUT/"coraium-current-architecture-a2a.png"
 im.save(static_path,optimize=True)
 # Use a single shared palette to keep the incremental GIF small and its colors stable.
 palette=im.quantize(colors=128,method=Image.Quantize.MEDIANCUT)
@@ -250,6 +250,6 @@ for label,color,paths,count in phases:
                 t-=length
         frames.append(frame.quantize(palette=palette,dither=Image.Dither.NONE))
 # Endless loop; all labels/arrows remain visible without animation.
-frames[0].save(OUT/"coraium-architecture.gif",save_all=True,append_images=frames[1:],
+frames[0].save(OUT/"coraium-current-architecture-a2a.gif",save_all=True,append_images=frames[1:],
                duration=150,loop=0,optimize=True,disposal=1)
 print(f"Rendered {len(frames)} frames at {W}x{H}")
