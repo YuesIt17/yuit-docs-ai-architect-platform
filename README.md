@@ -6,6 +6,16 @@
 
 Coraium Agent Platform is an evolving open-source-oriented engineering project that explores how to make AI agents secure, observable, testable and reusable across application domains. It originated as the **RetailPartnerX Knowledge Platform** AI Architect course project; **RetailPartnerX remains the first working LangGraph/GraphRAG retail reference application**, not the name of the shared platform.
 
+## Architecture at a glance
+
+<p align="center">
+  <img src="docs/agent-platform/brand-assets/coraium-architecture.gif" alt="Coraium architecture: agent admission, LangGraph GraphRAG, ADK reviewers, knowledge and model access, durable runs with human approval, and optional version-fenced Kafka knowledge updates." width="1080">
+</p>
+
+The animation illustrates **logical data flows**, not a live deployment or telemetry: a request, ACL-aware retrieval and model access, a cited response, optional MCP/A2A delegation, a durable run with an approval boundary, and optional streaming versus default write-through ingestion.
+
+[Static architecture (PNG)](docs/agent-platform/brand-assets/coraium-architecture.png) · [Diagram source and evidence notes](docs/agent-platform/brand-assets/architecture-animation.md) · [Implementation system map](docs/learning/system-map.md)
+
 **What exists today:** LangGraph Retail GraphRAG, role-scoped retrieval, agent manifest/registry, one in-process Google ADK read-only engineering-policy reviewer (unit-tested on MOCK; live model tool-calling not verified), a synthetic supplier-policy reviewer with optional MCP and A2A routes that default off (protocol-tested on fixtures; see [phase-8 evidence](docs/agent-platform/phase-8-evidence.md)), an optional streaming knowledge path that defaults off (in-process head, outbox, version fence, one supplier-policy join, and one MOCK read-only review; Debezium, Apicurio, Flink, and Strimzi are not installed; a later local recheck started single-node Kafka, Postgres, Qdrant, and Neo4j and restored one idle dump in 1.6s, which is not an RTO guarantee and not HA; see [phase-12 evidence](docs/agent-platform/phase-12-evidence.md) and the [phase 9–12 matrix](docs/agent-platform/phases-9-12-evidence.md)), a PostgreSQL ledger for one simulated policy acknowledgement (memory and Postgres tests; not a general approval product), local models and optional LiteLLM gateway configuration, feature-flag controls, observability and CI evaluations. Synthetic enterprise evidence, engineering review, and personal wellness agents are registered on the same API. Patch execution, a chosen open-source license, and package publication are not done. **Not yet shipped:** AG-UI, production multi-tenancy, regulated healthcare, and live verification of LiteLLM, Ollama, Flagd, Grafana, Helm NetworkPolicy, and a Kafka-started review. Configuration is not the same as live integration verification. This is not production-ready.
 
 **Architecture direction:** [Domain Intelligence (LangGraph) + Engineering & Governance (ADK reviewers; further agents planned) + one A2A supplier-evidence slice](docs/agent-platform/multi-domain-architecture.md). Both frameworks remain choices *per agent* rather than hard domain locks. The A2A slice does not replace local GraphRAG calls.
