@@ -126,21 +126,22 @@ txt(d, 525, 437, "Demo bearer may bypass BFF", 16, DIM, anchor="mt")
 # a broker; the fixture graph is separate from the main retail GraphRAG.
 rt = [(46 + i * 274, 484, 252, 109) for i in range(5)]
 lg = [(1227,415),(1227,469),(172,469),(172,484)]
-adk = [(446,469),(446,484)]
+adk = [(994,469),(994,484)]
 prod = [(1227,469),(1268,469),(1268,484)]
 arr(d,lg,CYAN)
 arr(d,adk,CYAN)
 arr(d,prod,CYAN)
-card(d,rt[0],"Retail LangGraph","GraphRAG · guarded flow\nCited answers",CYAN,title_size=22,sub_size=17)
-card(d,rt[1],"Google ADK","Policy reviewers\nMCP opt-in · MOCK",VIOLET,title_size=23,sub_size=17)
+card(d,rt[0],"Retail GraphRAG","LangGraph · guarded flow\nCited answers",CYAN,title_size=22,sub_size=17)
+card(d,rt[1],"LangGraph","Supplier evidence fixtures\nProtocol-tested · MOCK",CYAN,optional=True,title_size=24,sub_size=17)
 card(d,rt[2],"A2A protocol","Scoped tasks / results\nRemote flag defaults OFF",AMBER,optional=True,title_size=24,sub_size=17)
-card(d,rt[3],"LangGraph evidence","Supplier policy fixtures\nProtocol-tested · MOCK",AMBER,optional=True,title_size=20,sub_size=17)
+card(d,rt[3],"Google ADK","Policy reviewers\nMCP opt-in · MOCK",VIOLET,title_size=23,sub_size=17)
 card(d,rt[4],"Product agents","Synthetic workflows\nIn-process",GREEN,title_size=23,sub_size=17)
 
-# Only the ADK supplier task and its result are proven across A2A. Do not
-# connect this fixture service to the Neo4j retail GraphRAG.
-a2a_task=[[(572,522),(594,522)],[(846,522),(868,522)]]
-a2a_result=[[(868,557),(846,557)],[(594,557),(572,557)]]
+# Match the target's left-to-right visual arrangement: LangGraph | A2A | ADK.
+# Only ADK-initiated supplier task and its result are proven. The separate
+# retail GraphRAG is not an A2A participant in this current fixture slice.
+a2a_task=[[(868,522),(846,522)],[(594,522),(572,522)]]
+a2a_result=[[(572,557),(594,557)],[(846,557),(868,557)]]
 for p in a2a_task+a2a_result:
     arr(d,p,AMBER,True,width=3)
 
@@ -148,7 +149,7 @@ for p in a2a_task+a2a_result:
 # proxy with desktop mock aliases verified. The direct path stays the default.
 ret=[(172,593),(172,646)]
 model_lg=[(253,593),(253,620),(534,620),(534,646)]
-model_adk=[(446,593),(446,620)]
+model_adk=[(994,593),(994,620),(534,620)]
 arr(d,ret,GREEN)
 arr(d,model_lg,VIOLET)
 arr(d,model_adk,VIOLET,arrow=False)
