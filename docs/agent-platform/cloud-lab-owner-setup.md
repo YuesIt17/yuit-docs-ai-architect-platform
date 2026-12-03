@@ -148,7 +148,7 @@ Cloudflare Workers (edge code) and Workers AI (managed models) are different pro
 ### 4.1 Dashboard setup (can prepare now)
 
 1. Log in to [Cloudflare Dashboard](https://dash.cloudflare.com/). Enable MFA, use your own account and a controlled test domain if later using Edge. Do not change production DNS. A domain is not required for the Workers AI REST API.
-2. Open **Workers AI**, review pricing/quotas, model catalog and supported chat/tool/streaming capabilities for your account. Choose a low-cost compatible text generation model for a single synthetic smoke. Do not assume a particular model or free quota is guaranteed.
+2. Open **Workers AI**, review pricing/quotas, model catalog and supported chat/tool/streaming capabilities for your account. Choose a low-cost, non-deprecated compatible text generation model for a single synthetic smoke. As of 2026-12-03, Workers Free includes 10,000 shared Neurons/day for eligible models; the quota resets at 00:00 UTC, exhausted Free requests fail, and some frontier models require paid billing. Stay on Free for this initial lab and check live account availability/limits. Do not enable paid billing without explicit owner approval.
 3. In Workers AI select **Use REST API** → **Create a Workers AI API Token**. Review the prefilled permissions; limit it to the intended account and only inference permission, short expiry if possible. Avoid the Global API Key, broad account admin scopes, and reusing a token that edits DNS/Tunnel/Worker. Copy Account ID separately. Store token privately (password manager, then Vault/ESO secret in deployed environment). Do not paste it into source, Cursor or chat.
 4. Use clear names such as `coraium-lab-workers-ai` and a separate deploy/edge credential. Track token expiry and revoke/rotate on cleanup.
 
@@ -156,12 +156,12 @@ Official guides: [Workers AI REST quickstart](https://developers.cloudflare.com/
 
 ### 4.2 Single optional provider smoke (owner runs only after approving usage)
 
-A single synthetic test confirms account/token/model availability. It does **not** prove Coraium, LiteLLM, agent authorization or security. The example uses the model shown in Cloudflare's compatibility docs at the time of writing; select a verified available model in the dashboard if it differs. Use PowerShell 7.2+ locally so masked input is available. Keep tokens out of CLI history, files, captured logs and screenshots.
+A single synthetic test confirms account/token/model availability. It does **not** prove Coraium, LiteLLM, agent authorization or security. The example selects [GLM-4.7-Flash](https://developers.cloudflare.com/workers-ai/models/glm-4.7-flash/), an eligible multilingual model with documented function calling. [Gemma 4](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/) and [Granite 4 Micro](https://developers.cloudflare.com/workers-ai/models/granite-4.0-h-micro/) are alternatives. Check the current model catalog, retirement status and Free eligibility before use; older Llama 3.1 and Qwen3 30B variants are deprecated. Select an explicitly approved alternate alias only if needed. Use PowerShell 7.2+ locally so masked input is available. Keep tokens out of CLI history, files, captured logs and screenshots.
 
 ```powershell
 $AccountId = Read-Host "Cloudflare Account ID"
 $Token = Read-Host -MaskInput "Scoped Workers AI token"
-$Model = "@cf/meta/llama-3.1-8b-instruct"  # verify model is available for your account
+$Model = "@cf/zai-org/glm-4.7-flash"  # verify Free eligibility and availability
 $Url = "https://api.cloudflare.com/client/v4/accounts/$AccountId/ai/v1/chat/completions"
 $Body = @{
   model = $Model
