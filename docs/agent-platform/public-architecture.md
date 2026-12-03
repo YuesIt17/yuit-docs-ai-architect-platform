@@ -2,6 +2,8 @@
 
 > **Logical views, not an inventory of every running service.** Implemented reference agents: RetailPartnerX GraphRAG on LangGraph, an in-process Google ADK engineering-policy reviewer, and `supplier-policy-evidence-reviewer`. Phase 8 proves MCP Streamable HTTP and one A2A 1.0 JSON-RPC task on synthetic fixtures with a MOCK model. Most domain agents remain **planned**. Live model tool-calling is not verified. Do not manually edit generated Structurizr/C4 output under `architecture/diagrams/`.
 
+For a separately labeled cloud deployment proposal, see [target cloud architecture — Cloudflare + AWS](target-cloud-architecture.md). It does not change the evidence state of the existing reference agents.
+
 ## View 1 — Platform overview
 
 ```mermaid
