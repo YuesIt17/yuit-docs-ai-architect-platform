@@ -37,7 +37,7 @@
 
 ## Final delivery plan (planned)
 
-[Phases 21–24 execution brief](phases-21-24-cursor.md) turns these milestones into a single bounded implementation assignment: common cloud Helm/profile contract and provider adapters, AWS reference and GCP portability, Cloudflare thin Worker/Tunnel and authorized Workers AI alias behind LiteLLM, optional managed AWS data plane, and profile-specific release evidence. GKE is an alternative placement for the private platform, not an extra hop in the AWS diagram. No cloud account resources have been provisioned by this plan; the diagram and evidence status remain unchanged.
+[Phases 21–24 execution brief](phases-21-24-cursor.md) turns these milestones into a single bounded implementation assignment: common cloud Helm/profile contract and provider adapters, AWS reference and GCP portability, Cloudflare thin Worker/Tunnel and authorized Workers AI alias behind LiteLLM, optional managed AWS data plane, and profile-specific release evidence. GKE is an alternative placement for the private platform, not an extra hop in the AWS diagram. Use the [owner setup guide](cloud-lab-owner-setup.md) to prepare AWS IAM/SSO, budgets, Terraform, scoped Workers AI credentials and the test edge. No cloud account resources have been provisioned by this plan; the diagram and evidence status remain unchanged.
 
 ## Suggested validation milestones (not delivered phases)
 

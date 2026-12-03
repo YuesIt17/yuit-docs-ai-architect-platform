@@ -8,6 +8,8 @@ Finish the platform's infrastructure journey toward [Target cloud architecture â
 
 Complete the phases below in dependency order, in one coordinated assignment with reviewable commits and checkpoints. Stop adding features when the exit criteria are satisfied. Do not equate configuration with runtime verification. An unauthenticated environment is sufficient for implementation and CI, not for claiming a cloud deployment.
 
+The human owner prepares accounts, identity, billing and a controlled lab with the [AWS and Cloudflare owner setup guide](cloud-lab-owner-setup.md). Do not assume those steps have occurred.
+
 ## Before editing
 
 - Read [AGENTS.md](../../AGENTS.md), [roadmap](roadmap.md), [capabilities](capabilities.md), [delivery workflow](delivery-workflow.md), [engineering harness](engineering/harness/README.md), [target cloud design](target-cloud-architecture.md), [gateway documentation](genai-gateway.md), [AWS profile](../../app/infra/aws/README.md), [interop journey](../learning/journeys/mcp-a2a.md), [Kubernetes hardening](../infra/k8s/k8s-hardening.md), [secrets](../infra/secrets.md), and [diagram generation](../infra/diagrams/DIAGRAMS.md).

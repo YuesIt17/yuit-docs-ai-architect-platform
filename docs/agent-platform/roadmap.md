@@ -261,7 +261,7 @@ The goal is a finite **Coraium v1.0 reference platform**, not an expanding list 
 | **23 / P1 — Managed data plane** | Optional private RDS/MSK, TLS/auth, restore/replay/fencing, telemetry | Observed data correctness, recovery, cost and security tests; portable local stores remain |
 | **24 / P0 — Release verification** | CI, end-to-end synthetic journey, runbooks, evidence and owner-approved release candidate | Reproducible profile-specific results, explicit blockers and cleanup; live deployment only after approval |
 
-**One coordinated execution assignment:** [Phases 21–24 Cursor brief](./phases-21-24-cursor.md). These are new planned phases, not accomplished work. Record separate states for code/config, offline tests, AWS, GCP, Cloudflare edge, Workers AI, managed data and optional models. The AWS reference is only complete after observed target gates. GKE can remain validated/configured until a separate lab is approved. A release candidate may be locally verified without claiming cloud readiness.
+**One coordinated execution assignment:** [Phases 21–24 Cursor brief](./phases-21-24-cursor.md). The [AWS and Cloudflare owner setup guide](./cloud-lab-owner-setup.md) separates account preparation and paid lab operations from implementation. These are new planned phases, not accomplished work. Record separate states for code/config, offline tests, AWS, GCP, Cloudflare edge, Workers AI, managed data and optional models. The AWS reference is only complete after observed target gates. GKE can remain validated/configured until a separate lab is approved. A release candidate may be locally verified without claiming cloud readiness.
 
 ## Product and engineering quality tracks (cross-cutting)
 
