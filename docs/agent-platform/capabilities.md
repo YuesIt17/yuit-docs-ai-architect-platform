@@ -76,12 +76,14 @@ Prefer **one** additional parser when measurements justify it; no default cloud 
 | Orchestration | LangGraph checkpoints, PostgreSQL, existing Celery for ingestion | Temporal, CRD/operator unless run lifecycle needs them |
 | Observability | OpenTelemetry, Prometheus, Grafana, Loki, Tempo | Datadog/Braintrust solely for brand matching |
 | Evaluation | Golden sets, security tests, optional DeepEval | MLflow unless comparisons/registry justify it |
-| Deployment | Compose, Docker, Helm, K8s; AWS IaC not runtime-verified | Kustomize overlays without a concrete configuration need |
+| Deployment | Compose, Docker, Helm, K8s; AWS IaC not runtime-verified | Phase 21 plans common cloud Helm values, AWS EKS and GCP GKE profiles; no runtime claim |
 | Secrets | Vault + ESO templates | Another secrets manager |
 | Frontend | React/TypeScript/Vite | New framework/bundler |
 | Specification | Markdown roadmap/ADRs | Separate GitHub Wiki or mandatory tooling for trivial changes |
 
 See [Roadmap](./roadmap.md) for sequence, owner-independent acceptance criteria, and explicit non-goals.
+
+**Planned cloud gates:** [Phases 21–24](./phases-21-24-cursor.md) cover portable object storage/workload identity, Cloudflare edge and Workers AI, managed AWS data services and release verification. All remain planned; no status promotion from this brief.
 
 ## Evidence matrix for interviews
 

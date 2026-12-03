@@ -89,7 +89,7 @@ The diagram is a **target**, not a deployed topology. A runtime adapter is a con
 
 ## Delivery plan (capabilities before technologies)
 
-Each phase needs an ADR when a real trade-off warrants one, executable tests, documented limitations and a reproducible demonstration. Phases **1–4** exist in code. Phase 4's live LiteLLM + Ollama + Flagd smoke is **BLOCKED** (Docker engine unavailable on 2026-11-29); see [phase-4-evidence.md](./phase-4-evidence.md). Phase 5 has one in-process ADK reviewer, unit-tested on MOCK. Live model tool-calling is **not verified**. Later phases are planned, not delivered.
+Each phase needs an ADR when a real trade-off warrants one, executable tests, documented limitations and a reproducible demonstration. Phases **1–4** exist in code. Phase 4's live LiteLLM + Ollama + Flagd smoke is **BLOCKED** (Docker engine unavailable on 2026-11-29); see [phase-4-evidence.md](./phase-4-evidence.md). Phase 5 has one in-process ADK reviewer, unit-tested on MOCK. Live model tool-calling is **not verified**. The subsequent phase sections and their linked evidence record implementation and verification independently; Phases 21–24 are planned.
 
 ### Foundation already implemented — Phases 1–3
 
@@ -250,6 +250,19 @@ An opt-in tutor. The first three sessions use `client.ts`, `ChatService`, and th
 
 On-demand checklists for maintenance, dependencies, release, and incidents. They reuse the existing runbooks. A 2026-12-02 scenario is a simulation, not an outage that was handled. No scheduler was added. See [engineering/operations/README.md](./engineering/operations/README.md).
 
+## Final infrastructure delivery — Phases 21–24 (planned)
+
+The goal is a finite **Coraium v1.0 reference platform**, not an expanding list of frameworks. The [Cloudflare + AWS target](./target-cloud-architecture.md) remains the primary reference; GCP is a second portable deployment profile. Local/closed stays supported and remains the default. One Helm chart, immutable application images, provider-specific Terraform roots, shared platform contracts and explicit cloud/model configuration. No simultaneous multi-cloud HA, no mandatory managed inference, and no deployment claim from infrastructure code.
+
+| Phase | Goal | Exit evidence |
+| --- | --- | --- |
+| **21 / P0 — Portable infrastructure** | AWS EKS baseline and GCP GKE profile, workload identity, native object storage, common Helm configuration | Contract tests, static validation and same-image smoke per approved cloud; no silent FS downgrade |
+| **22 / P0 — Cloudflare edge and AI** | Private Tunnel ingress, thin Worker, approved Workers AI alias behind internal LiteLLM | Edge auth/SSE/no-cache/origin-denial smoke and bounded synthetic managed inference; zero forbidden egress or unsafe fallback |
+| **23 / P1 — Managed data plane** | Optional private RDS/MSK, TLS/auth, restore/replay/fencing, telemetry | Observed data correctness, recovery, cost and security tests; portable local stores remain |
+| **24 / P0 — Release verification** | CI, end-to-end synthetic journey, runbooks, evidence and owner-approved release candidate | Reproducible profile-specific results, explicit blockers and cleanup; live deployment only after approval |
+
+**One coordinated execution assignment:** [Phases 21–24 Cursor brief](./phases-21-24-cursor.md). These are new planned phases, not accomplished work. Record separate states for code/config, offline tests, AWS, GCP, Cloudflare edge, Workers AI, managed data and optional models. The AWS reference is only complete after observed target gates. GKE can remain validated/configured until a separate lab is approved. A release candidate may be locally verified without claiming cloud readiness.
+
 ## Product and engineering quality tracks (cross-cutting)
 
 These are **not competing phases**: apply them as relevant to each P0/P1 capability. Refer to the [capability map](./capabilities.md) for current evidence and gaps.
@@ -272,7 +285,7 @@ These are **not competing phases**: apply them as relevant to each P0/P1 capabil
 | Kustomize | Helm already provides deployment variants; add if cluster overlays solve actual configuration complexity | Deferred |
 | MLflow | Existing eval reports, prompt version fields, local files; add for reproducible experiment tracking if multiple versions need comparison | Optional after Phase 7 |
 | Braintrust / Datadog | OTel + Tempo/Loki/Grafana + DeepEval cover local fundamentals; optional export/integration if an employer or deployment requires it | Not a core dependency |
-| GCP/Azure/Bedrock | Current deployment is closed local; AWS IaC is not verified; add one real cloud only with a specific demonstration and budget | No multi-cloud stubs required |
+| GCP/Azure/Bedrock | AWS IaC is not runtime-verified; Phase 21 adds a GKE portability profile and Phase 22 gates managed inference independently | AWS is the reference; GCP portability is planned; Azure and additional provider routes remain optional |
 | vLLM GPU and KV-cache-aware routing | vLLM profile exists but GPU runtime not verified; evaluate only with suitable hardware and measured cache-aware serving | Deferred |
 | PTU / GSU / provisioned throughput | Can model quotas, utilization, overflow and cost using local simulations | No claim of real reserved capacity |
 | SOC 2 / ISO 27001 / HDS | Security practices and data handling controls exist as demos | Learn requirements and evidence mapping; **no certification claim** |

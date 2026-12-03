@@ -35,6 +35,10 @@
 - Managed inference is logically outside the application's VPC boundary; this does not assert that every provider is outside the AWS Region (Bedrock is AWS-managed). Validate exact endpoint, pinned LiteLLM version, model support, latency, retention/residency and vendor policy for the selected use case before enabling it.
 - Regulated or sensitive data requires additional assessed safeguards. Do not send private supplier records, credentials, or health records to external inference by default. Synthetic wellness is not clinical/regulated operation.
 
+## Final delivery plan (planned)
+
+[Phases 21–24 execution brief](phases-21-24-cursor.md) turns these milestones into a single bounded implementation assignment: common cloud Helm/profile contract and provider adapters, AWS reference and GCP portability, Cloudflare thin Worker/Tunnel and authorized Workers AI alias behind LiteLLM, optional managed AWS data plane, and profile-specific release evidence. GKE is an alternative placement for the private platform, not an extra hop in the AWS diagram. No cloud account resources have been provisioned by this plan; the diagram and evidence status remain unchanged.
+
 ## Suggested validation milestones (not delivered phases)
 
 | Gate | Required observed proof |
