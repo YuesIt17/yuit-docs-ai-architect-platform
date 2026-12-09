@@ -13,6 +13,9 @@ Source snapshot for the code these pages cite: `1cf77d982948ec567884aab0387120e7
 | [workflows.md](workflows.md) | Feature, bugfix, ADR, incident, dependency, learning |
 | [skill-catalog.md](skill-catalog.md) | Skill names and triggers |
 | [routing-dry-run.md](routing-dry-run.md) | Simulated routing, including a refusal |
+| [stream-intelligence-lab.md](stream-intelligence-lab.md) | Proposed human-led Agent Platform Engineering Lab, with a fictional streaming consumer |
+| [stream-intelligence-sprint-01.md](stream-intelligence-sprint-01.md) | First Cursor discovery brief; approval before implementation |
+| [stream-intelligence-m1-m6-cursor.md](stream-intelligence-m1-m6-cursor.md) | Coordinated local-first M1–M6 execution plan; cloud after owner review |
 
 Learning maps are in [docs/learning/README.md](../../../learning/README.md). Operations checklists are in [operations/README.md](../operations/README.md).
 
