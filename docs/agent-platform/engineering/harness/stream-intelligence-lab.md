@@ -61,4 +61,4 @@ Report each task: owner, goal, status (PROPOSED / IN_PROGRESS / BLOCKED / REVIEW
 
 Measure time to onboard a second agent, percentage of golden scenarios passing, zero forbidden retrieval/tool calls in the defined test suite, trace completeness, model/tool latency and cost per synthetic run, and recovery behavior. Establish baselines before setting targets. These are proposed measurements, not achieved metrics.
 
-**Start here:** [Sprint 01 Cursor brief](stream-intelligence-sprint-01.md). This charter does not start agent processes, cloud services or autonomous execution.
+**Start here:** [Sprint 01 Cursor brief](stream-intelligence-sprint-01.md). Continue with the [M1–M6 execution brief](stream-intelligence-m1-m6-cursor.md). Complete local review before owner-approved AWS and Cloudflare operations under Phases 21–24. This charter does not start agent processes, cloud services or autonomous execution.
