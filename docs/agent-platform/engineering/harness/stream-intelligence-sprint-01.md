@@ -32,6 +32,8 @@ Return a concise engineering review in the Cursor session (or an owner-approved 
 
 ### Step B — after separate approval of scope
 
+Follow the [coordinated M1–M6 execution brief](stream-intelligence-m1-m6-cursor.md) after the owner accepts discovery and the bounded scope.
+
 Follow existing OpenSpec workflow if behavior crosses a contract. Use an existing supported runtime and registration path, no new generic abstraction unless a second consumer needs it. Keep tools read-only and use synthetic incident data (e.g. fictional video-start errors, release version, regional metrics and runbook entries). Enforce permissions before retrieval/tool execution. A successful response separates observed facts with evidence IDs from uncertain hypotheses and safe human diagnostic recommendations; insufficient evidence yields explicit abstention. Preserve current defaults and don't add actual production actions.
 
 SDET runs the focused new tests plus nearest retail regressions and applicable existing quality gates from AGENTS.md. Eval engineer produces reproducible golden-case results. Reviewer checks the immutable diff, cites findings by file/symbol and identifies whether review was separate or self-review. SRE proposes trace/metric evidence without leaking raw prompt or credentials. Capture exact command, result, model mode, commit and unverified integration. Human accepts the PR; no automatic merge.
